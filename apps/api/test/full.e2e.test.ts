@@ -40,12 +40,12 @@ describe('from prompt to enterprise', () => {
   it('builds a prototype that runs in the sandboxed preview', async () => {
     await page.click('text=Confirm and build'); const s = await until(x => x.versions.length === 1); expect(s.versions[0].checks.map((c: any) => c.status)).toEqual(Array(5).fill('passed'));
     await app().locator('h1').waitFor(); await shot('4-prototype'); expect(await page.getAttribute('iframe', 'sandbox')).not.toContain('allow-same-origin');
-    await app().locator('nav >> text=New request').click(); await app().locator('text=Cover person').waitFor(); await app().locator('#f-leaveType').selectOption('Annual'); await app().locator('#f-startDate').fill('2027-03-10'); await app().locator('#f-endDate').fill('2027-03-08'); await app().locator('button[type=submit]').click(); await app().locator('text=The last day cannot be before the first day.').waitFor();
+    await app().locator('nav >> text=New request').click(); await app().locator('#f-coverPerson').waitFor(); await app().locator('#f-leaveType').selectOption('Annual'); await app().locator('#f-startDate').fill('2027-03-10'); await app().locator('#f-endDate').fill('2027-03-08'); await app().locator('button[type=submit]').click(); await app().locator('text=The last day cannot be before the first day.').waitFor();
     await app().locator('#f-endDate').fill('2027-03-12'); await app().locator('button[type=submit]').click(); await app().locator('[data-detail]').waitFor();
   });
   it('applies three follow-up changes in a row', async () => {
     await say('Make it purple and change the heading'); await until(x => x.versions.length === 2); await app().locator('text=Needs your attention').waitFor();
-    await say('Add a half day option'); await until(x => x.versions.length === 3); await app().locator('nav >> text=New request').click(); await app().locator('text=Half day').waitFor();
+    await say('Add a half day option'); await until(x => x.versions.length === 3); await app().locator('nav >> text=New request').click(); await app().locator('#f-halfDay').waitFor();
     await say('Add a leave balance for each employee, and stop requests that exceed it.'); const s = await until(x => x.versions[0].number === 3 ? x.spec.status === 'proposed' : x.versions.length === 4);
     // The scripted spec drops the two added fields, so this counts as removing something and must wait for approval.
     expect(s.spec.status).toBe('proposed'); await page.waitForSelector('text=Apply change'); await shot('5-change'); await page.click('text=Apply change'); await until(x => x.versions.length === 4);
