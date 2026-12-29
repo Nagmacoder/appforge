@@ -121,7 +121,7 @@ async function compose(dir: string, o: { signal?: AbortSignal; emit?: (t: string
   await cp(dir, tmp, { recursive: true, filter: s => !/[\\/](node_modules|dist|\.git)([\\/]|$)/.test(s.slice(dir.length)) }); await writeFile(join(tmp, '.env'), `POSTGRES_PASSWORD=${pw}\nADMIN_EMAIL=admin@example.com\nADMIN_PASSWORD=${pw}\nWEB_PORT=${port}\nPUBLIC_URL=http://127.0.0.1:${port}\n`);
   const r = await run('docker', ['compose', '-p', p, 'up', '-d', '--build', '--wait'], { cwd: tmp, timeoutMs: 900_000, signal: o.signal }); let ok = r.ok, log = r.out;
   if (ok) { const b = await run(process.execPath, ['main.mjs'], { cwd: join(dir, 'e2e'), timeoutMs: 240_000, env: { BASE_URL: `http://127.0.0.1:${port}`, ADMIN_EMAIL: 'admin@example.com', ADMIN_PASSWORD: pw, CHROMIUM_PATH: process.env.APPFORGE_CHROMIUM_PATH ?? '' } }); ok = b.ok; log += b.out; }
-  await run('docker', ['compose', '-p', p, 'down', '-v', '--rmi', 'local'], { cwd: tmp, timeoutMs: 120_000 }); await rm(tmp, { recursive: true, force: true });
+  await run('docker', ['compose', '-p', p, 'down', '-v', '--rmi', 'local'], { cwd: tmp, timeoutMs: 120_000 }); await rm(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   add({ id: 'compose', name: 'Starts from clean with Docker Compose', status: ok ? 'passed' : 'failed', summary: ok ? 'Built, started and passed the browser test' : 'Did not start or did not pass the browser test', command: 'docker compose up -d --build --wait, then npm test (e2e)', log });
 }
 
@@ -130,6 +130,6 @@ export function readinessMarkdown(r: Readiness): string {
   return `# Readiness report: ${r.app}\n\nChecked ${r.createdAt}. Each line links to the output that supports it.\n\n| Requirement | Result | What it covers |\n|---|---|---|\n${r.requirements.map(x => `| ${x.name} | ${word[x.status]} | ${x.note} |`).join('\n')}\n\n## Evidence\n\n| Check | Result | Detail | Command |\n|---|---|---|---|\n${r.evidence.map((e, i) => `| [${e.name}](evidence/${String(i + 1).padStart(2, '0')}-${e.id}.log) | ${word[e.status]} | ${e.summary.replaceAll('|', '\\|').replaceAll('\n', ' ')} | ${e.command ? `\`${e.command.replaceAll('|', '\\|')}\`` : ''} |`).join('\n')}\n\nA requirement counts as passed only when every check behind it ran and passed.\n\n## Still needs people\n\n${r.needsPeople.map(x => `- ${x}`).join('\n')}\n`;
 }
 export async function writeReadiness(dir: string, r: Readiness) {
-  const d = join(dir, 'docs/readiness'); await rm(d, { recursive: true, force: true }); await mkdir(join(d, 'evidence'), { recursive: true }); await writeFile(join(d, 'README.md'), readinessMarkdown(r));
+  const d = join(dir, 'docs/readiness'); await rm(d, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); await mkdir(join(d, 'evidence'), { recursive: true }); await writeFile(join(d, 'README.md'), readinessMarkdown(r));
   for (const [i, e] of r.evidence.entries()) await writeFile(join(d, 'evidence', `${String(i + 1).padStart(2, '0')}-${e.id}.log`), `$ ${e.command || '(not run)'}\n${e.summary}\n\n${e.log.replaceAll(dir, '.')}`);
 }

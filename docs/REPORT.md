@@ -82,7 +82,7 @@ File uploads, email, payments, outside connections, live updates, single sign-on
 
 ## Issues encountered
 
-Eleven solved problems are in [ISSUES.md](ISSUES.md), with the real errors. The most instructive:
+Twelve solved problems are in [ISSUES.md](ISSUES.md), with the real errors. The most instructive:
 
 - **A test that failed only sometimes was a real fault.** A database restart would have stopped the production API.
 - **The repair loop was blind.** Errors inside the preview never reached the checker, so the model was asked to fix a crash without being told what it was.

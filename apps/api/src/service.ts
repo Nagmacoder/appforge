@@ -1,7 +1,7 @@
 import { EventEmitter } from 'node:events';
-import { cp, mkdir, rename, rm } from 'node:fs/promises';
+import { cp, mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
-import { assess, buildPrototype, draftSpec, listFiles, planChange, readText, type AppState, type CheckResult, type ChangePlan } from '@appforge/generator-prototype';
+import { assess, buildPrototype, draftSpec, listFiles, move, planChange, readText, type AppState, type CheckResult, type ChangePlan } from '@appforge/generator-prototype';
 import { commitAll, generateEnterprise, git, pushProject, verifyEnterprise, writeReadiness, zipProject, type Readiness } from '@appforge/generator-enterprise';
 import { Session, type Provider } from '@appforge/llm';
 import { diffSpecs, parseSpec, type AppSpec, type Assessment } from '@appforge/spec';
@@ -69,7 +69,7 @@ export class Service {
   async settled(project: string) { for (const r of [...this.running.values()]) if (r.project === project) await r.done; }
 
   list = () => this.q(`select p.id, p.name, p.stage, p.created_at, (select max(number) from app_versions a where a.project_id = p.id) as version from projects p order by created_at desc limit 100`);
-  async remove(id: string) { await this.project(id); await this.stop(id); await this.settled(id); await this.q('delete from projects where id = $1', [id]); await rm(this.dir(id), { recursive: true, force: true }); }
+  async remove(id: string) { await this.project(id); await this.stop(id); await this.settled(id); await this.q('delete from projects where id = $1', [id]); await rm(this.dir(id), { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); }
 
   async state(id: string) {
     const p = await this.project(id); const draft = await this.latestSpec(id); const [app] = await this.apps(id); const base = app ? (await this.specById(app.spec_id)).spec : undefined;
@@ -161,9 +161,9 @@ export class Service {
   /** Moves checked files into the project's repository, commits, and keeps the built preview. */
   private async publish(id: string, specId: string, state: AppState, note: string, checks: CheckResult[], repairs: number, fallbacks: string[]) {
     const repo = this.dir(id, 'prototype'), work = this.dir(id, 'work'); const n = ((await this.latestApp(id))?.number ?? 0) + 1;
-    await rm(join(work, 'node_modules'), { force: true, recursive: true }); await mkdir(this.dir(id, 'previews'), { recursive: true }); await rm(this.previewDir(id, n), { recursive: true, force: true }); await rename(join(work, 'dist'), this.previewDir(id, n));
+    await rm(join(work, 'node_modules'), { force: true, recursive: true, maxRetries: 10, retryDelay: 200 }); await mkdir(this.dir(id, 'previews'), { recursive: true }); await rm(this.previewDir(id, n), { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); await move(join(work, 'dist'), this.previewDir(id, n));
     await mkdir(repo, { recursive: true }); for (const f of await listFiles(repo)) await rm(join(repo, f)); await cp(work, repo, { recursive: true });
-    const hash = await commitAll(repo, `Version ${n}: ${note.split('\n')[0]}`); await rm(work, { recursive: true, force: true });
+    const hash = await commitAll(repo, `Version ${n}: ${note.split('\n')[0]}`); await rm(work, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
     await this.q('insert into app_versions (project_id, number, spec_id, state, commit_hash, note, checks, repairs, fallbacks) values ($1,$2,$3,$4,$5,$6,$7,$8,$9)', [id, n, specId, JSON.stringify(state), hash, note, JSON.stringify(checks), repairs, JSON.stringify(fallbacks)]);
   }
 
@@ -190,9 +190,9 @@ export class Service {
       const spec = (await this.specById(app.spec_id)).spec; const dir = this.dir(id, 'enterprise-work'), to = this.dir(id, 'enterprise');
       j.emit('Writing the production application'); await generateEnterprise(dir, spec, app.state);
       const readiness = await verifyEnterprise(dir, spec.name, { adminUrl: this.o.adminUrl, signal: j.session.signal, emit: j.emit }); j.session.signal?.throwIfAborted(); await writeReadiness(dir, readiness);
-      for (const d of ['api', 'web', 'e2e']) { await rm(join(dir, d, 'node_modules'), { recursive: true, force: true }); await rm(join(dir, d, 'dist'), { recursive: true, force: true }); }
-      if (p.enterprise) await rename(join(to, '.git'), join(dir, '.git')).catch(() => {}); // keep earlier history
-      await rm(to, { recursive: true, force: true }); await rename(dir, to); await commitAll(to, `${spec.name}, from prototype version ${app.number}`);
+      for (const d of ['api', 'web', 'e2e']) { await rm(join(dir, d, 'node_modules'), { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); await rm(join(dir, d, 'dist'), { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); }
+      if (p.enterprise) await move(join(to, '.git'), join(dir, '.git')).catch(() => {}); // keep earlier history
+      await rm(to, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); await move(dir, to); await commitAll(to, `${spec.name}, from prototype version ${app.number}`);
       const failed = readiness.requirements.filter(r => r.status === 'failed'), not = readiness.requirements.filter(r => r.status === 'not_run');
       await this.q('update projects set enterprise = $2 where id = $1', [id, JSON.stringify({ fromVersion: app.number, ok: !failed.length, readiness } satisfies Enterprise)]);
       await this.say(id, 'assistant', failed.length ? `The production application was generated, but ${failed.length} of ${readiness.requirements.length} requirements failed: ${failed.map(f => f.name).join(', ')}. Do not deploy it yet. The report has the details.` : `The production application is ready to download. ${readiness.requirements.length - not.length} of ${readiness.requirements.length} requirements passed.${not.length ? ` Not checked on this computer: ${not.map(n => n.name).join(', ')}.` : ''}`);

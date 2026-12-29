@@ -31,7 +31,7 @@ async function check(name: string, f: () => Promise<{ detail: string; problems?:
   catch (e) { const text = e instanceof Error ? e.message : String(e); return { name, status: 'failed', detail: text, problems: [{ text }], notes: [], ms: Date.now() - t }; }
 }
 
-const fileProblems = (out: string): Problem[] => out.split('\n').filter(l => /error/i.test(l)).slice(0, 30).map(text => ({ text, file: text.match(/src\/(?:pages|components)\/[A-Za-z0-9]+\.tsx/)?.[0] }));
+const fileProblems = (out: string): Problem[] => out.split('\n').filter(l => /error/i.test(l)).slice(0, 30).map(text => ({ text, file: text.replaceAll('\\', '/').match(/src\/(?:pages|components)\/[A-Za-z0-9]+\.tsx/)?.[0] }));
 
 export async function runChecks(dir: string, spec: AppSpec, o: { modelFiles: string[]; signal?: AbortSignal; onStart?: (name: string) => void }): Promise<CheckResult[]> {
   const out: CheckResult[] = [];

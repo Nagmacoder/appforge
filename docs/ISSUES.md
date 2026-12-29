@@ -26,6 +26,8 @@ Recorded while building. Each error is the one that appeared.
 
 **11. The wrong browser version.** `Executable doesn't exist at .../chromium_headless_shell-1260`. *Fix:* `APPFORGE_CHROMIUM_PATH`.
 
+**12. Setup failed on the first Windows computer.** `npm error code EALLOWSCRIPTS: --allow-scripts is not allowed in project-scoped installs`. pnpm passes its settings on to npm, and a newer npm refuses that one. *Fix:* setup removes them first. While there, four other Windows risks were corrected from reading the code: the database's text encoding, line endings in exported code, files briefly locked after use, and missing environment settings.
+
 ## Open
 
 | Issue | Impact |
@@ -36,4 +38,4 @@ Recorded while building. Each error is the one that appeared.
 | Upgrading again creates a fresh database schema, not a migration from the last one. | After going live, schema changes need a hand-written migration. |
 | Requests under way are not counted against a balance until approved. | Two requests can each fit the balance. The second is refused at approval. |
 | Prices are written in the code. | Costs shown will be wrong if prices change. An unknown model shows "Cost unknown". |
-| Not tried on Windows or macOS. | Setup may need adjusting there. |
+| Windows: setup was corrected after a first try, but a full run there is not confirmed. macOS: not tried. | Something may still need adjusting. |

@@ -16,7 +16,7 @@ export interface BuildResult { ok: boolean; state: AppState; checks: CheckResult
 export type Emit = (text: string) => void;
 
 export async function assemble(dir: string, spec: AppSpec, state: AppState) {
-  await rm(dir, { recursive: true, force: true }); await mkdir(dir, { recursive: true });
+  await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); await mkdir(dir, { recursive: true });
   await copyTemplate('web', dir); await copyTemplate('prototype-overlay', dir); await copyTemplate('shared', join(dir, 'src/lib'));
   const pages: Files = Object.fromEntries(Object.entries(state.pages).map(([s, p]) => [pagePath(s), p.code]));
   await writeFiles(dir, { ...coreFiles(spec, state), 'src/generated/seed.ts': seedFile(spec, state.seed), ...pages });

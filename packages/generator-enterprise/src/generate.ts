@@ -40,7 +40,7 @@ export function drizzleSchema(s: AppSpec): string {
 
 /** Writes the application. No model is involved: every file is a tested template or comes straight from the spec. */
 export async function generateEnterprise(dir: string, spec: AppSpec, state: AppState) {
-  await rm(dir, { recursive: true, force: true }); await mkdir(dir, { recursive: true });
+  await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); await mkdir(dir, { recursive: true });
   await copyTemplate('enterprise/root', dir); await copyTemplate('enterprise/api', join(dir, 'api')); await copyTemplate('enterprise/e2e', join(dir, 'e2e'));
   await copyTemplate('web', join(dir, 'web')); await copyTemplate('enterprise/web', join(dir, 'web'));
   await copyTemplate('shared', join(dir, 'web/src/lib')); await copyTemplate('shared', join(dir, 'api/src'));

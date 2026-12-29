@@ -1,4 +1,4 @@
-import { cp, mkdir, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readdir, readFile, rename, rm, symlink, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -44,8 +44,12 @@ export async function writeFiles(dir: string, files: Files) {
 export async function copyTemplate(from: string, to: string) {
   await cp(join(TEMPLATES, from), to, { recursive: true, filter: s => !/(^|[\\/])(node_modules|dist|\.vite)([\\/]|$)/.test(s.slice(TEMPLATES.length)) });
 }
+/** Windows can hold a file for a moment after a program closes, for example during a virus scan. */
+export async function move(from: string, to: string) {
+  for (let i = 0; ; i++) try { return await rename(from, to); } catch (e) { if (i === 20 || !['EPERM', 'EBUSY', 'EACCES'].includes((e as { code?: string }).code ?? '')) throw e; await new Promise(r => setTimeout(r, 250)); }
+}
 export async function linkModules(from: string, dir: string) {
-  await rm(join(dir, 'node_modules'), { recursive: true, force: true });
+  await rm(join(dir, 'node_modules'), { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   await symlink(join(TEMPLATES, from, 'node_modules'), join(dir, 'node_modules'), 'junction');
 }
 export async function listFiles(dir: string, base = ''): Promise<string[]> {

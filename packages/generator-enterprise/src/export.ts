@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { run } from '@appforge/generator-prototype';
 import { zipSync, type Zippable } from 'fflate';
 
-const ID = ['-c', 'user.name=AppForge', '-c', 'user.email=appforge@localhost', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null'];
+const ID = ['-c', 'user.name=AppForge', '-c', 'user.email=appforge@localhost', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', '-c', 'core.autocrlf=false', '-c', 'core.longpaths=true'];
 export async function git(dir: string, args: string[], env: Record<string, string> = {}) {
   const r = await run('git', [...ID, ...args], { cwd: dir, env: { GIT_TERMINAL_PROMPT: '0', GIT_CONFIG_NOSYSTEM: '1', ...env } });
   if (!r.ok) throw new Error(`git ${args[0]} failed: ${r.out.slice(0, 400)}`); return r.out.trim();

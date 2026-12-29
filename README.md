@@ -10,7 +10,7 @@ It is for one person on their own computer. It has no sign-in, so do not put it 
 - pnpm 10: `npm install -g pnpm@10`
 - An Anthropic API key
 
-PostgreSQL is included. Use an ordinary account, not root.
+PostgreSQL is included. Use an ordinary account: not root, and on Windows not a PowerShell window opened as administrator.
 
 ## Set up and run
 
