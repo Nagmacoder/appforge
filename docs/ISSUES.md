@@ -37,5 +37,6 @@ Recorded while building. Each error is the one that appeared.
 | The Helm chart was never linted, and the GitHub Actions file never ran. | "Build pipeline: passed" means the file parses and its commands exist and pass locally. |
 | Upgrading again creates a fresh database schema, not a migration from the last one. | After going live, schema changes need a hand-written migration. |
 | Requests under way are not counted against a balance until approved. | Two requests can each fit the balance. The second is refused at approval. |
+| Models other than Claude were tested only against a stand-in for their service. | Expect lower or uneven quality until evaluated. |
 | Prices are written in the code. | Costs shown will be wrong if prices change. An unknown model shows "Cost unknown". |
 | Windows: setup was corrected after a first try, but a full run there is not confirmed. macOS: not tried. | Something may still need adjusting. |

@@ -5,7 +5,7 @@ import { ROOT } from '@appforge/generator-prototype';
 import { DEMO, drive, openTool } from './drive';
 
 const t = await openTool(); const out = join(ROOT, 'samples/leave-management'); console.log('Running the whole journey. This takes a few minutes.');
-const { id, state } = await drive(t, { prompt: DEMO.prompt, followUps: [DEMO.followUp], upgrade: true }); const real = t.c.provider === 'anthropic';
+const { id, state } = await drive(t, { prompt: DEMO.prompt, followUps: [DEMO.followUp], upgrade: true }); const real = t.c.provider !== 'scripted';
 await rm(out, { recursive: true, force: true }); await mkdir(out, { recursive: true });
 for (const w of ['prototype', 'enterprise']) await cp(t.dir(id, w), join(out, w), { recursive: true, filter: s => !/[\\/](\.git|node_modules|dist)([\\/]|$)/.test(s.slice(t.dir(id, w).length)) });
 await writeFile(join(out, 'spec.json'), JSON.stringify(state.spec!.spec, null, 2) + '\n');

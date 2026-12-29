@@ -51,14 +51,57 @@ export class AnthropicProvider implements Provider {
   }
 }
 
+/** Finds the JSON object in a reply, even when a model wraps it in a code block or adds a sentence. */
+export function readJson(text: string): unknown {
+  const a = text.indexOf('{'), b = text.lastIndexOf('}'); if (a < 0 || b < a) return undefined;
+  try { return JSON.parse(text.slice(a, b + 1)); } catch { return undefined; }
+}
+
+/** Any service that accepts OpenAI's chat format: OpenAI, Gemini, a local model and others. Asks for JSON, which more of them support than tools. */
+export class OpenAiCompatibleProvider implements Provider {
+  readonly name = 'openai'; private next = 0; private url: string;
+  constructor(private o: { apiKey: string; baseUrl: string; models: Record<Tier, string>; perMinute?: number; wait?: (ms: number, s?: AbortSignal) => Promise<void> }) {
+    const u = new URL(o.baseUrl); const local = ['localhost', '127.0.0.1'].includes(u.hostname);
+    if (u.protocol !== 'https:' && !local) throw new LlmError('OPENAI_BASE_URL must start with https://');
+    if (!o.apiKey && !local) throw new LlmError('No model API key. Add OPENAI_API_KEY to the .env file and restart.');
+    this.url = `${o.baseUrl.replace(/\/+$/, '')}/chat/completions`;
+  }
+  private async pause(ms: number, signal?: AbortSignal) {
+    if (ms <= 0) return; if (this.o.wait) return this.o.wait(ms, signal);
+    await new Promise<void>((ok, no) => { const stop = () => { clearTimeout(t); no(signal!.reason); }; const t = setTimeout(() => { signal?.removeEventListener('abort', stop); ok(); }, ms); signal?.addEventListener('abort', stop, { once: true }); });
+  }
+  async call(r: RawRequest): Promise<RawResult> {
+    const model = this.o.models[r.tier]; const openai = new URL(this.url).hostname === 'api.openai.com';
+    const system = `${r.system}\n\nThere are no tools here. Where you are asked to call the ${r.tool.name} tool, reply instead with one JSON object and nothing else. It must match this JSON schema:\n${JSON.stringify(r.tool.schema)}`;
+    const body = JSON.stringify({ model, messages: [{ role: 'system', content: system }, ...r.turns], response_format: { type: 'json_object' }, [openai ? 'max_completion_tokens' : 'max_tokens']: r.maxTokens });
+    for (let attempt = 0; ; attempt++) {
+      if (this.o.perMinute) { const now = Date.now(); const at = Math.max(now, this.next); this.next = at + 60_000 / this.o.perMinute; await this.pause(at - now, r.signal); }
+      let res: Response;
+      try { res = await fetch(this.url, { method: 'POST', headers: { 'content-type': 'application/json', ...(this.o.apiKey && { authorization: `Bearer ${this.o.apiKey}` }) }, body, redirect: 'error', signal: AbortSignal.any([AbortSignal.timeout(600_000), ...(r.signal ? [r.signal] : [])]) }); }
+      catch (e) { r.signal?.throwIfAborted(); if (attempt < 3) { await this.pause(2000 * 2 ** attempt, r.signal); continue; } throw new LlmError(`Could not reach the model service: ${e instanceof Error ? e.message : e}`); }
+      if (!res.ok) {
+        const text = (await res.text()).slice(0, 600);
+        if ((res.status === 429 || res.status >= 500) && attempt < 3 && !/insufficient_quota|per ?day/i.test(text)) { const after = Number(res.headers.get('retry-after')); await this.pause(after > 0 && after <= 120 ? after * 1000 : 10_000 * 2 ** attempt, r.signal); continue; }
+        const hint = res.status === 401 || res.status === 403 ? 'The key was refused.' : res.status === 429 ? 'The usage limit or credit is used up. Wait for it to reset, or use another model or plan.' : res.status === 404 ? `The model "${model}" was not found.` : 'The model service refused the request.';
+        throw new LlmError(`${hint} (${res.status}) ${text}`);
+      }
+      const j = await res.json() as { choices?: { message?: { content?: string | null; refusal?: string | null }; finish_reason?: string }[]; usage?: { prompt_tokens?: number; completion_tokens?: number; prompt_tokens_details?: { cached_tokens?: number } } };
+      const c = j.choices?.[0]; const text = c?.message?.content ?? ''; const cached = j.usage?.prompt_tokens_details?.cached_tokens ?? 0;
+      return { input: readJson(text), text, stop: c?.message?.refusal || c?.finish_reason === 'content_filter' ? 'refusal' : c?.finish_reason === 'length' ? 'max_tokens' : c?.finish_reason ?? null,
+        usage: { model, input: (j.usage?.prompt_tokens ?? 0) - cached, output: j.usage?.completion_tokens ?? 0, cacheRead: cached, cacheWrite: 0 } };
+    }
+  }
+}
+
 export class LlmError extends Error {}
 export class BudgetError extends LlmError {}
 
 export interface CallRecord extends Usage { provider: string; task: string; attempt: number; costUsd: number | null; ms: number; ok: boolean; error?: string }
 
 /** One per job. Tracks spending and stops at the limit. */
+export const MAX_UNPRICED_CALLS = 40;
 export class Session {
-  spent = 0;
+  spent = 0; private unpriced = 0;
   constructor(private provider: Provider, private limitUsd: number, private onCall: (c: CallRecord) => Promise<void> | void, readonly signal?: AbortSignal) {}
 
   /** Ask for structured output. Schema and extra checks are sent back to the model as corrections. */
@@ -73,10 +116,11 @@ export class Session {
     for (let attempt = 1; attempt <= (o.attempts ?? 3); attempt++) {
       this.signal?.throwIfAborted();
       if (this.spent >= this.limitUsd) throw new BudgetError(`Stopped: this step reached its cost limit of $${this.limitUsd}.`);
+      if (this.unpriced >= MAX_UNPRICED_CALLS) throw new BudgetError(`Stopped after ${MAX_UNPRICED_CALLS} model calls. The price of this model is not known, so calls are limited instead of cost.`);
       const t0 = Date.now();
       const r = await this.provider.call({ task: o.task, tier: o.tier ?? 'strong', system: o.system, turns, maxTokens: o.maxTokens ?? 32_000, signal: this.signal,
         tool: { name: 'submit', description: o.describe, schema } });
-      const cost = costOf(r.usage); this.spent += cost ?? 0;
+      const cost = costOf(r.usage); this.spent += cost ?? 0; if (cost === null) this.unpriced++;
       const parsed = o.schema.safeParse(r.input);
       problems = r.stop === 'refusal' ? ['The model declined this request.']
         : r.stop === 'max_tokens' ? ['The answer was cut off. Give a shorter one.']

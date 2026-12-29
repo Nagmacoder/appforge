@@ -16,7 +16,7 @@ export function Home() {
       <h1 className="mt-6 text-3xl font-semibold tracking-tight sm:text-4xl">What does your team need?</h1>
       <p className="mt-3 max-w-xl text-mute">Describe it in your own words. You will see and correct the plan before anything is built.</p>
       {info?.provider === 'scripted' && <p className="mt-6 rounded-lg bg-spark/25 px-4 py-3 text-sm">Test mode. Answers are hand-written examples about leave requests, not from a model.</p>}
-      {info && !info.ready && <p className="mt-6 rounded-lg bg-spark/25 px-4 py-3 text-sm">No model API key yet. Add ANTHROPIC_API_KEY to the .env file, then restart.</p>}
+      {info && !info.ready && <p className="mt-6 rounded-lg bg-spark/25 px-4 py-3 text-sm">No model API key yet. Add your key to the .env file, then restart.</p>}
       <form onSubmit={go} className="mt-8 rounded-2xl border border-line bg-panel p-3 shadow-sm focus-within:border-forge">
         <label className="sr-only" htmlFor="prompt">Describe your app</label>
         <textarea id="prompt" autoFocus rows={4} maxLength={8000} value={prompt} onChange={e => setPrompt(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) e.currentTarget.form?.requestSubmit(); }} className="w-full resize-y rounded-lg p-2 outline-none placeholder:text-mute" placeholder="Who will use it, what do they keep track of, and what happens step by step?" />

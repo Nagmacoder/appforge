@@ -8,7 +8,7 @@ It is for one person on their own computer. It has no sign-in, so do not put it 
 
 - Node 22 or later, and git
 - pnpm 10: `npm install -g pnpm@10`
-- An Anthropic API key
+- A model API key: Anthropic, or see [Other models](#other-models)
 
 PostgreSQL is included. Use an ordinary account: not root, and on Windows not a PowerShell window opened as administrator.
 
@@ -41,6 +41,25 @@ To look around without a key, set `APPFORGE_PROVIDER=scripted` in `.env`. The to
 | `APPFORGE_PORT`, `APPFORGE_PREVIEW_PORT`, `APPFORGE_PG_PORT` | 4000, 4100, 54329 | Ports |
 | `APPFORGE_DATA_DIR` | `data` | Where projects and the database live |
 | `APPFORGE_CHROMIUM_PATH` | | An installed Chromium, if the download is blocked |
+
+## Other models
+
+Set these in `.env`. The prompts were written for Claude and have not been tuned for other models. Weaker models may need more repairs or fail.
+
+**Google Gemini**, which has a free tier with low daily limits. Free-tier content may be used by Google to improve its products, so do not enter confidential information.
+
+```
+APPFORGE_PROVIDER=openai
+OPENAI_API_KEY=your-gemini-key
+OPENAI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai
+APPFORGE_STRONG_MODEL=gemini-3.8-flash
+APPFORGE_FAST_MODEL=gemini-3.8-flash
+APPFORGE_REQUESTS_PER_MINUTE=5
+```
+
+**OpenAI**, paid: set `APPFORGE_PROVIDER=openai`, `OPENAI_API_KEY`, and both model names. Leave `OPENAI_BASE_URL` empty.
+
+The cost limit needs to know the price. For models other than the two defaults, set `APPFORGE_PRICE_INPUT` and `APPFORGE_PRICE_OUTPUT` (US dollars per million tokens). Without them, each step stops after 40 model calls instead.
 
 ## Optional extras
 
