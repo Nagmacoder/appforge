@@ -48,14 +48,7 @@ Set these in `.env`. The prompts were written for Claude and have not been tuned
 
 **Google Gemini**, which has a free tier with low daily limits. Free-tier content may be used by Google to improve its products, so do not enter confidential information.
 
-```
-APPFORGE_PROVIDER=openai
-OPENAI_API_KEY=your-gemini-key
-OPENAI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai
-APPFORGE_STRONG_MODEL=gemini-3.8-flash
-APPFORGE_FAST_MODEL=gemini-3.8-flash
-APPFORGE_REQUESTS_PER_MINUTE=5
-```
+Copy `.env.gemini.example` to `.env`, replacing the one there, and paste your key after `OPENAI_API_KEY=`.
 
 **OpenAI**, paid: set `APPFORGE_PROVIDER=openai`, `OPENAI_API_KEY`, and both model names. Leave `OPENAI_BASE_URL` empty.
 
