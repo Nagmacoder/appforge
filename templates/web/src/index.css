@@ -1,0 +1,8 @@
+@import "tailwindcss";
+@import "./generated/theme.css";
+@theme inline { --color-accent: var(--accent); --color-accent-soft: color-mix(in oklab, var(--accent) 10%, white); }
+@layer base {
+  body { @apply bg-slate-50 text-slate-900 antialiased; font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button { cursor: pointer; }
+}

@@ -1,0 +1,4 @@
+$ npm run contract:check
+Passed
+
+Contract and client match

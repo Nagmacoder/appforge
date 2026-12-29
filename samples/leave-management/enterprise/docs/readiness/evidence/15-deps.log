@@ -1,0 +1,6 @@
+$ npm audit --audit-level=high (api, web)
+No high-severity problems. OSV-Scanner is not installed here; the pipeline runs it.
+
+found 0 vulnerabilities
+
+found 0 vulnerabilities

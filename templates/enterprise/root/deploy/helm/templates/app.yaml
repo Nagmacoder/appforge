@@ -1,0 +1,49 @@
+{{- range $name := list "api" "web" }}
+{{- $c := index $.Values $name }}
+{{- $port := ternary 3000 8080 (eq $name "api") }}
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: {{ $.Release.Name }}-{{ $name }}, labels: { app: {{ $.Release.Name }}-{{ $name }} } }
+spec:
+  replicas: {{ $c.replicas }}
+  selector: { matchLabels: { app: {{ $.Release.Name }}-{{ $name }} } }
+  template:
+    metadata: { labels: { app: {{ $.Release.Name }}-{{ $name }} } }
+    spec:
+      automountServiceAccountToken: false
+      securityContext: { runAsNonRoot: true, runAsUser: {{ ternary 1000 101 (eq $name "api") }}, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: {{ $name }}
+          image: {{ $c.image | quote }}
+          ports: [{ containerPort: {{ $port }} }]
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+          resources: { requests: { cpu: 50m, memory: 128Mi }, limits: { memory: 512Mi } }
+          {{- if eq $name "api" }}
+          envFrom: [{ secretRef: { name: {{ $.Values.existingSecret }} } }]
+          env: [{ name: PUBLIC_URL, value: {{ $.Values.publicUrl | quote }} }, { name: TRUST_PROXY, value: "2" }]
+          readinessProbe: { httpGet: { path: /ready, port: 3000 } }
+          livenessProbe: { httpGet: { path: /health, port: 3000 } }
+          {{- else }}
+          env: [{ name: API_HOST, value: "{{ $.Release.Name }}-api:3000" }]
+          readinessProbe: { httpGet: { path: /, port: 8080 } }
+          {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata: { name: {{ $.Release.Name }}-{{ $name }} }
+spec: { selector: { app: {{ $.Release.Name }}-{{ $name }} }, ports: [{ port: {{ $port }} }] }
+---
+{{- end }}
+{{- if .Values.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata: { name: {{ .Release.Name }} }
+spec:
+  {{- if .Values.ingress.className }}
+  ingressClassName: {{ .Values.ingress.className }}
+  {{- end }}
+  tls: [{ hosts: [{{ .Values.ingress.host }}], secretName: {{ .Values.ingress.tlsSecret }} }]
+  rules:
+    - host: {{ .Values.ingress.host }}
+      http: { paths: [{ path: /, pathType: Prefix, backend: { service: { name: {{ .Release.Name }}-web, port: { number: 8080 } } } }] }
+{{- end }}

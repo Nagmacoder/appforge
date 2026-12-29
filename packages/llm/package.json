@@ -1,0 +1,1 @@
+{ "name": "@appforge/llm", "version": "0.1.0", "private": true, "type": "module", "exports": "./src/index.ts", "dependencies": { "zod": "4.6.7", "@anthropic-ai/sdk": "1.25.0" } }

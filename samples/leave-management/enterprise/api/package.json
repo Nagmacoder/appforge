@@ -1,0 +1,14 @@
+{
+  "name": "api", "version": "0.1.0", "private": true, "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "tsx watch src/main.ts", "build": "tsc -p tsconfig.build.json", "start": "node dist/main.js",
+    "typecheck": "tsc --noEmit", "lint": "oxlint src test", "test": "vitest run",
+    "migrate": "tsx src/migrate.ts", "contract": "tsx src/contract.ts", "contract:check": "tsx src/contract.ts --check"
+  },
+  "dependencies": {
+    "@fastify/cookie": "11.1.6", "@fastify/helmet": "13.2.1", "@fastify/rate-limit": "11.3.1", "@node-rs/argon2": "2.2.2",
+    "drizzle-orm": "0.45.4", "fastify": "5.12.10", "pg": "8.23.1", "zod": "4.6.7"
+  },
+  "devDependencies": { "@types/node": "26.6.12", "@types/pg": "^8.15.0", "oxlint": "1.100.0", "tsx": "4.23.18", "typescript": "7.1.2", "vitest": "5.1.2" }
+}

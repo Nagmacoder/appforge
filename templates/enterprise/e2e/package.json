@@ -1,0 +1,1 @@
+{ "name": "e2e", "version": "0.1.0", "private": true, "type": "module", "scripts": { "test": "node main.mjs" }, "dependencies": { "playwright": "1.66.1" } }

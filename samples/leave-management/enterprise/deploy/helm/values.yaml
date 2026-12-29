@@ -1,0 +1,6 @@
+api: { image: registry.example.com/app-api:0.1.0, replicas: 2 }
+web: { image: registry.example.com/app-web:0.1.0, replicas: 2 }
+publicUrl: https://app.example.com
+# A Secret you create, with DATABASE_URL, and for the first start ADMIN_EMAIL and ADMIN_PASSWORD.
+existingSecret: app-secrets
+ingress: { enabled: true, className: "", host: app.example.com, tlsSecret: app-tls }

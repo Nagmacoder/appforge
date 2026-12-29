@@ -1,0 +1,17 @@
+@import "tailwindcss";
+@theme {
+  --color-ink: #17202b; --color-mute: #5b6776; --color-line: #d9dfe6; --color-paper: #f3f6f8; --color-panel: #ffffff;
+  --color-forge: #0b5563; --color-forge-soft: #e3f0f1; --color-spark: #ffb224;
+  --font-sans: "Segoe UI Variable Text", "SF Pro Text", ui-sans-serif, system-ui, sans-serif;
+}
+@layer base {
+  body { @apply bg-paper font-sans text-[15px] leading-relaxed text-ink antialiased; }
+  button { cursor: pointer; } button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--color-forge); outline-offset: 2px; }
+}
+@layer components {
+  .btn { @apply inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-line bg-panel px-3 py-1.5 text-sm font-medium transition-colors hover:border-mute disabled:opacity-50; }
+  .btn-main { @apply border-forge bg-forge text-white hover:border-forge hover:bg-[#083f4a]; }
+  .field { @apply w-full rounded-lg border border-line bg-panel px-3 py-2 text-sm placeholder:text-mute; }
+}
+@media (prefers-reduced-motion: no-preference) { .pulse { animation: pulse 1.4s ease-in-out infinite; } @keyframes pulse { 50% { opacity: .3; } } }

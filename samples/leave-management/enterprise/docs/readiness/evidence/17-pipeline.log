@@ -1,0 +1,3 @@
+$ read .github/workflows/ci.yml
+Parses, and every script it calls exists. The jobs themselves run on GitHub.
+

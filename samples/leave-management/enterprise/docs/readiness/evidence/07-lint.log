@@ -1,0 +1,5 @@
+$ npm run lint (web)
+Passed
+
+Found 0 warnings and 0 errors.
+Finished in 23ms on 17 files with 96 rules using 2 threads.

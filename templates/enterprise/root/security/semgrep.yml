@@ -1,0 +1,26 @@
+rules:
+  - id: no-text-as-code
+    languages: [typescript]
+    severity: ERROR
+    message: Do not run text as code.
+    pattern-either: [{ pattern: eval(...) }, { pattern: new Function(...) }]
+  - id: no-raw-html
+    languages: [typescript]
+    severity: ERROR
+    message: Raw HTML allows script injection.
+    pattern-either: [{ pattern: $X.innerHTML = $Y }, { pattern: "<$T dangerouslySetInnerHTML={...} />" }]
+  - id: no-raw-sql
+    languages: [typescript]
+    severity: ERROR
+    message: Use parameters, not text joined into SQL.
+    pattern-either: [{ pattern: sql.raw(...) }, { pattern: "$P.query(`...${$X}...`)" }]
+  - id: no-shell
+    languages: [typescript]
+    severity: ERROR
+    message: The API must not start other programs.
+    pattern-either: [{ pattern: import "child_process" }, { pattern: import $X from "node:child_process" }, { pattern: 'import { $X } from "node:child_process"' }]
+  - id: no-weak-hash
+    languages: [typescript]
+    severity: ERROR
+    message: MD5 and SHA-1 are not safe here.
+    pattern-either: [{ pattern: createHash("md5") }, { pattern: createHash("sha1") }]

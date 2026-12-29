@@ -1,0 +1,37 @@
+{
+  "name": "appforge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "setup": "pnpm install --frozen-lockfile && node scripts/setup.mjs",
+    "dev": "tsx apps/api/src/main.ts --dev",
+    "build": "pnpm --filter @appforge/web build",
+    "start": "pnpm build && tsx apps/api/src/main.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p apps/web/tsconfig.json --noEmit",
+    "test": "vitest run --project unit",
+    "test:e2e": "vitest run --project e2e --bail 1",
+    "evaluate": "tsx scripts/evaluate.ts",
+    "smoke:model": "tsx scripts/smoke-model.ts",
+    "sample": "tsx scripts/sample.ts"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "tsx": "4.23.18",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2",
+    "@types/pg": "^8.15.0"
+  },
+  "dependencies": {
+    "playwright": "1.66.1",
+    "@appforge/spec": "workspace:*",
+    "@appforge/llm": "workspace:*",
+    "@appforge/generator-prototype": "workspace:*",
+    "@appforge/generator-enterprise": "workspace:*",
+    "@appforge/api": "workspace:*"
+  }
+}

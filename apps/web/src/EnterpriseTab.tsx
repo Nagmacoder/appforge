@@ -1,0 +1,20 @@
+import { Download } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
+import type { State } from './api';
+import { Panel, StatusIcon, type Act } from './Workspace';
+
+const List = ({ title, items }: { title: string; items: string[] }) => <div><h3 className="font-medium">{title}</h3><ul className="mt-1.5 list-disc space-y-1 pl-5 text-mute">{items.map(x => <li key={x}>{x}</li>)}</ul></div>;
+export function EnterpriseTab({ id, s, running, act }: { id: string; s: State; running: boolean; act: Act }) {
+  const e = s.enterprise, p = s.enterprisePlan, v = s.versions[0]!.number; const [busy, setBusy] = useState(false); const [pushed, setPushed] = useState(''); const stale = e && e.fromVersion !== v; const go = () => act('enterprise');
+  const push = async (ev: FormEvent<HTMLFormElement>) => { ev.preventDefault(); const f = ev.currentTarget; const d = new FormData(f); setBusy(true); setPushed(''); const ok = await act('push', { url: d.get('url'), token: d.get('token') }); (f.elements.namedItem('token') as HTMLInputElement).value = ''; if (ok) setPushed(`Pushed to the main branch of ${d.get('url')}`); setBusy(false); };
+  return (
+    <div className="mx-auto max-w-4xl px-5">
+      {!e && <Panel title="Take it enterprise grade"><p className="max-w-2xl text-mute">This creates a separate application your organisation can run, and tests it. Your prototype stays as it is.</p><div className="mt-5 grid gap-6 text-sm md:grid-cols-2"><List title="What is added" items={p.adds} /><div className="space-y-6"><List title="What carries over" items={p.keeps} /><List title="What you will need" items={p.needs} /></div></div><button className="btn btn-main mt-6" disabled={running} onClick={go}>Upgrade version {v} to enterprise</button></Panel>}
+      {e && <><Panel title="Readiness report" side={<button className="btn" disabled={running} onClick={go}>{stale ? `Upgrade again from version ${v}` : 'Run again'}</button>}>
+        <p className="mb-4 text-sm text-mute">Made from version {e.fromVersion}.{stale ? ' Your prototype has changed since then.' : ''} A line passes only if every check behind it ran and passed.</p>
+        <ul className="divide-y divide-line">{e.readiness.requirements.map(r => <li key={r.name} className="py-3"><details><summary className="flex cursor-pointer gap-2.5"><StatusIcon s={r.status} /><span><span className="font-medium">{r.name}</span><span className="block text-sm text-mute">{r.note}</span></span></summary><div className="ml-7 mt-3 space-y-3">{e.readiness.evidence.filter(x => r.checks.includes(x.id)).map((x, i) => <div key={x.id + i} className="text-sm"><p className="flex gap-2"><StatusIcon s={x.status} /><span>{x.name}: <span className="text-mute">{x.summary}</span></span></p>{x.log && <details className="ml-6 mt-1"><summary className="cursor-pointer text-xs text-forge">Show output</summary><pre className="mt-1 max-h-72 overflow-auto rounded-lg border border-line bg-panel p-3 text-xs">{`$ ${x.command}\n${x.log.slice(-12000)}`}</pre></details>}</div>)}</div></details></li>)}</ul></Panel>
+        <Panel title="Still needs people"><ul className="list-disc space-y-1 pl-5 text-sm">{e.readiness.needsPeople.map(x => <li key={x}>{x}</li>)}</ul></Panel>
+        <Panel title="Take it with you"><a className="btn btn-main" href={`/api/projects/${id}/download/enterprise`}><Download size={15} aria-hidden />Download the source code</a><form onSubmit={push} className="mt-6 max-w-lg space-y-3 text-sm"><p className="text-mute">Or push it to an empty repository you own. The token is used once and never stored. Give it access to that repository only.</p><label className="block">Repository address<input name="url" type="url" required className="field mt-1" placeholder="https://github.com/your-company/your-app.git" /></label><label className="block">Access token<input name="token" type="password" autoComplete="off" required className="field mt-1" /></label><button className="btn" disabled={busy || running}>{busy ? 'Pushing…' : 'Push'}</button>{pushed && <p role="status" className="text-emerald-800">{pushed}</p>}</form></Panel></>}
+    </div>
+  );
+}

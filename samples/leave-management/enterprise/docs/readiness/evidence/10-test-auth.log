@@ -1,0 +1,24 @@
+$ npm test -- test/auth.test.ts
+12 passed (12)
+
+
+ RUN  v5.1.2 ./api
+
+ ✓ test/auth.test.ts > authentication > creates the first administrator once, and only when nobody exists 36ms
+ ✓ test/auth.test.ts > authentication > signs in with a protected cookie, and stores only a hash of the token 40ms
+ ✓ test/auth.test.ts > authentication > refuses a wrong password and an unknown address in the same way 29ms
+ ✓ test/auth.test.ts > authentication > refuses requests without a session 6ms
+ ✓ test/auth.test.ts > authentication > ends the session on sign-out 22ms
+ ✓ test/auth.test.ts > authentication > refuses an expired session 16ms
+ ✓ test/auth.test.ts > authentication > needs the CSRF token, and refuses other sites 32ms
+ ✓ test/auth.test.ts > authentication > limits repeated sign-in attempts 105ms
+ ✓ test/auth.test.ts > managing people > is for administrators only 54ms
+ ✓ test/auth.test.ts > managing people > signs a person out at once when they are blocked 36ms
+ ✓ test/auth.test.ts > managing people > keeps at least one administrator 22ms
+ ✓ test/auth.test.ts > managing people > never returns a password hash 35ms
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  19:58:42
+   Duration  1.45s (tests 49%, import 31%, transform 19%)
+
