@@ -1,46 +1,37 @@
 $ npm test -- test/access.test.ts
-34 passed (34)
+25 passed (25)
 
 
- RUN  v5.1.2 ./api
+ RUN  v5.1.2 C:/Users/nagma.a/Downloads/appforge-complete/appforge/data/projects/6a27f610-a2da-4be0-b431-00fd02328982/enterprise-work/api
 
- ✓ test/access.test.ts > role employee > leaveBalance > read 20ms
- ✓ test/access.test.ts > role employee > leaveBalance > create 3ms
- ✓ test/access.test.ts > role employee > leaveBalance > update 16ms
- ✓ test/access.test.ts > role employee > leaveBalance > delete 12ms
- ✓ test/access.test.ts > role employee > leaveRequest > read 14ms
- ✓ test/access.test.ts > role employee > leaveRequest > create 26ms
- ✓ test/access.test.ts > role employee > leaveRequest > update 15ms
- ✓ test/access.test.ts > role employee > leaveRequest > delete 13ms
- ✓ test/access.test.ts > role manager > leaveBalance > read 14ms
- ✓ test/access.test.ts > role manager > leaveBalance > create 2ms
- ✓ test/access.test.ts > role manager > leaveBalance > update 49ms
- ✓ test/access.test.ts > role manager > leaveBalance > delete 11ms
- ✓ test/access.test.ts > role manager > leaveRequest > read 13ms
- ✓ test/access.test.ts > role manager > leaveRequest > create 15ms
- ✓ test/access.test.ts > role manager > leaveRequest > update 16ms
- ✓ test/access.test.ts > role manager > leaveRequest > delete 11ms
- ✓ test/access.test.ts > role admin > leaveBalance > read 16ms
- ✓ test/access.test.ts > role admin > leaveBalance > create 5ms
- ✓ test/access.test.ts > role admin > leaveBalance > update 17ms
- ✓ test/access.test.ts > role admin > leaveBalance > delete 13ms
- ✓ test/access.test.ts > role admin > leaveRequest > read 12ms
- ✓ test/access.test.ts > role admin > leaveRequest > create 8ms
- ✓ test/access.test.ts > role admin > leaveRequest > update 15ms
- ✓ test/access.test.ts > role admin > leaveRequest > delete 13ms
- ✓ test/access.test.ts > leaveRequest workflow > approve as employee 17ms
- ✓ test/access.test.ts > leaveRequest workflow > approve as manager 22ms
- ✓ test/access.test.ts > leaveRequest workflow > approve as admin 24ms
- ✓ test/access.test.ts > leaveRequest workflow > reject as employee 17ms
- ✓ test/access.test.ts > leaveRequest workflow > reject as manager 18ms
- ✓ test/access.test.ts > leaveRequest workflow > reject as admin 18ms
- ✓ test/access.test.ts > leaveRequest workflow > cancel as employee 16ms
- ✓ test/access.test.ts > leaveRequest workflow > cancel as manager 11ms
- ✓ test/access.test.ts > leaveRequest workflow > cancel as admin 12ms
- ✓ test/access.test.ts > leaveRequest workflow > cannot be skipped by setting the status directly 4ms
+ ✓ test/access.test.ts > role hrAdmin > leaveBalance > read 77ms
+ ✓ test/access.test.ts > role hrAdmin > leaveBalance > create 29ms
+ ✓ test/access.test.ts > role hrAdmin > leaveBalance > update 66ms
+ ✓ test/access.test.ts > role hrAdmin > leaveBalance > delete 51ms
+ ✓ test/access.test.ts > role hrAdmin > leaveRequest > read 56ms
+ ✓ test/access.test.ts > role hrAdmin > leaveRequest > create 27ms
+ ✓ test/access.test.ts > role hrAdmin > leaveRequest > update 59ms
+ ✓ test/access.test.ts > role hrAdmin > leaveRequest > delete 40ms
+ ✓ test/access.test.ts > role employee > leaveBalance > read 37ms
+ ✓ test/access.test.ts > role employee > leaveBalance > create 6ms
+ ✓ test/access.test.ts > role employee > leaveBalance > update 37ms
+ ✓ test/access.test.ts > role employee > leaveBalance > delete 29ms
+ ✓ test/access.test.ts > role employee > leaveRequest > read 38ms
+ ✓ test/access.test.ts > role employee > leaveRequest > create 28ms
+ ✓ test/access.test.ts > role employee > leaveRequest > update 41ms
+ ✓ test/access.test.ts > role employee > leaveRequest > delete 37ms
+ ✓ test/access.test.ts > leaveRequest workflow > approve as hrAdmin 90ms
+ ✓ test/access.test.ts > leaveRequest workflow > approve as employee 44ms
+ ✓ test/access.test.ts > leaveRequest workflow > reject as hrAdmin 67ms
+ ✓ test/access.test.ts > leaveRequest workflow > reject as employee 53ms
+ ✓ test/access.test.ts > leaveRequest workflow > cancelSubmitted as hrAdmin 53ms
+ ✓ test/access.test.ts > leaveRequest workflow > cancelSubmitted as employee 57ms
+ ✓ test/access.test.ts > leaveRequest workflow > cancelApproved as hrAdmin 79ms
+ ✓ test/access.test.ts > leaveRequest workflow > cancelApproved as employee 48ms
+ ✓ test/access.test.ts > leaveRequest workflow > cannot be skipped by setting the status directly 12ms
 
  Test Files  1 passed (1)
-      Tests  34 passed (34)
-   Start at  19:58:44
-   Duration  1.39s (tests 59%, import 33%, transform 8%)
+      Tests  25 passed (25)
+   Start at  15:31:29
+   Duration  8.98s (tests 65%, import 32%, transform 3%)
 

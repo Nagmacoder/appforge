@@ -2,26 +2,26 @@ $ npm test -- test/platform.test.ts
 12 passed (12)
 
 
- RUN  v5.1.2 ./api
+ RUN  v5.1.2 C:/Users/nagma.a/Downloads/appforge-complete/appforge/data/projects/6a27f610-a2da-4be0-b431-00fd02328982/enterprise-work/api
 
- ✓ test/platform.test.ts > database > has every table, and migrations can run again safely 6ms
- ✓ test/platform.test.ts > audit trail > records each change with who, what and when 12ms
- ✓ test/platform.test.ts > audit trail > records nothing when a change is refused 11ms
- ✓ test/platform.test.ts > audit trail > undoes the change when the audit record cannot be written 36ms
+ ✓ test/platform.test.ts > database > has every table, and migrations can run again safely 38ms
+ ✓ test/platform.test.ts > audit trail > records each change with who, what and when 54ms
+ ✓ test/platform.test.ts > audit trail > records nothing when a change is refused 19ms
+ ✓ test/platform.test.ts > audit trail > undoes the change when the audit record cannot be written 112ms
+ ✓ test/platform.test.ts > audit trail > cannot be edited or deleted 330ms
+ ✓ test/platform.test.ts > operations > reports health and readiness 331ms
 stderr | test/platform.test.ts > operations > recovers when the database drops its connections
-{"level":50,"time":1798574326509,"msg":"Database connection lost","code":"57P01"}
+{"level":50,"time":1798624907962,"msg":"Database connection lost","code":"57P01"}
 
- ✓ test/platform.test.ts > audit trail > cannot be edited or deleted 10ms
- ✓ test/platform.test.ts > operations > reports health and readiness 7ms
- ✓ test/platform.test.ts > operations > recovers when the database drops its connections 219ms
- ✓ test/platform.test.ts > operations > uses one error format, with a request id 5ms
- ✓ test/platform.test.ts > operations > writes structured logs without secrets 4ms
- ✓ test/platform.test.ts > operations > sends security headers 1ms
- ✓ test/platform.test.ts > input checks > leaveBalance refuses unknown fields, wrong types and bad ids 26ms
- ✓ test/platform.test.ts > input checks > leaveRequest refuses unknown fields, wrong types and bad ids 30ms
+ ✓ test/platform.test.ts > operations > recovers when the database drops its connections 937ms
+ ✓ test/platform.test.ts > operations > uses one error format, with a request id 14ms
+ ✓ test/platform.test.ts > operations > writes structured logs without secrets 21ms
+ ✓ test/platform.test.ts > operations > sends security headers 3ms
+ ✓ test/platform.test.ts > input checks > leaveBalance refuses unknown fields, wrong types and bad ids 92ms
+ ✓ test/platform.test.ts > input checks > leaveRequest refuses unknown fields, wrong types and bad ids 92ms
 
  Test Files  1 passed (1)
       Tests  12 passed (12)
-   Start at  19:58:45
-   Duration  1.12s (tests 57%, import 36%, transform 7%)
+   Start at  15:31:39
+   Duration  9.47s (tests 67%, import 30%, transform 3%)
 

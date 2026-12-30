@@ -1,53 +1,30 @@
 {
-  "name": "Leave Desk",
-  "summary": "Employees request time off. Managers approve or reject requests. An administrator manages people.",
+  "name": "Leave Management & Absence Tracker",
+  "summary": "An internal web application for employees to submit leave requests and for central HR/Operations to review, approve, and track annual leave allowances with automatic balance deductions and a shared absence calendar.",
   "roles": [
+    {
+      "id": "hrAdmin",
+      "name": "HR Operations",
+      "isAdmin": true
+    },
     {
       "id": "employee",
       "name": "Employee",
       "isAdmin": false
-    },
-    {
-      "id": "manager",
-      "name": "Manager",
-      "isAdmin": false
-    },
-    {
-      "id": "admin",
-      "name": "Administrator",
-      "isAdmin": true
     }
   ],
   "entities": [
     {
       "id": "leaveBalance",
-      "name": "Leave balance",
+      "name": "Leave Balance",
       "fields": [
         {
-          "id": "person",
-          "type": "user",
-          "label": "Employee",
-          "unique": true,
-          "required": true
-        },
-        {
-          "id": "daysLeft",
-          "max": 365,
-          "min": 0,
-          "type": "number",
-          "label": "Days left",
+          "id": "balanceTitle",
+          "type": "text",
+          "label": "Balance Label",
           "unique": false,
           "required": true
-        }
-      ],
-      "plural": "Leave balances",
-      "ownerField": "person",
-      "titleField": "person"
-    },
-    {
-      "id": "leaveRequest",
-      "name": "Leave request",
-      "fields": [
+        },
         {
           "id": "employee",
           "type": "user",
@@ -56,21 +33,83 @@
           "required": true
         },
         {
-          "id": "balance",
-          "ref": "leaveBalance",
-          "type": "ref",
-          "label": "Leave balance",
+          "id": "category",
+          "type": "enum",
+          "label": "Category",
+          "unique": false,
+          "options": [
+            "Vacation",
+            "Sick",
+            "Personal",
+            "Unpaid"
+          ],
+          "required": true
+        },
+        {
+          "id": "year",
+          "max": 2040,
+          "min": 2020,
+          "type": "integer",
+          "label": "Calendar Year",
           "unique": false,
           "required": true
         },
         {
-          "id": "leaveType",
+          "id": "allocatedDays",
+          "min": 0,
+          "type": "number",
+          "label": "Allocated Days",
+          "unique": false,
+          "required": true
+        },
+        {
+          "id": "remainingDays",
+          "min": 0,
+          "type": "number",
+          "label": "Remaining Days",
+          "unique": false,
+          "required": true
+        }
+      ],
+      "plural": "Leave Balances",
+      "ownerField": "employee",
+      "titleField": "balanceTitle"
+    },
+    {
+      "id": "leaveRequest",
+      "name": "Leave Request",
+      "fields": [
+        {
+          "id": "requestTitle",
+          "type": "text",
+          "label": "Request Title",
+          "unique": false,
+          "required": true
+        },
+        {
+          "id": "requester",
+          "type": "user",
+          "label": "Employee",
+          "unique": false,
+          "required": true
+        },
+        {
+          "id": "leaveBalance",
+          "ref": "leaveBalance",
+          "type": "ref",
+          "label": "Leave Allowance Account",
+          "unique": false,
+          "required": true
+        },
+        {
+          "id": "category",
           "type": "enum",
-          "label": "Type of leave",
+          "label": "Leave Category",
           "unique": false,
           "options": [
-            "Annual",
+            "Vacation",
             "Sick",
+            "Personal",
             "Unpaid"
           ],
           "required": true
@@ -78,102 +117,76 @@
         {
           "id": "startDate",
           "type": "date",
-          "label": "First day",
+          "label": "Start Date",
           "unique": false,
           "required": true
         },
         {
           "id": "endDate",
           "type": "date",
-          "label": "Last day",
+          "label": "End Date",
           "unique": false,
           "required": true
         },
         {
+          "id": "requestedDays",
+          "min": 0.5,
+          "type": "number",
+          "label": "Requested Days Count",
+          "unique": false,
+          "required": true
+        },
+        {
+          "id": "emergencyContactPhone",
+          "type": "text",
+          "label": "Emergency Contact Phone",
+          "unique": false,
+          "required": false
+        },
+        {
           "id": "reason",
           "type": "longtext",
-          "label": "Reason",
+          "label": "Reason / Handover Notes",
+          "unique": false,
+          "required": false
+        },
+        {
+          "id": "hrNotes",
+          "type": "longtext",
+          "label": "HR Review Notes",
           "unique": false,
           "required": false
         }
       ],
-      "plural": "Leave requests",
-      "ownerField": "employee",
-      "titleField": "leaveType"
+      "plural": "Leave Requests",
+      "ownerField": "requester",
+      "titleField": "requestTitle"
     }
   ],
   "permissions": [
     {
-      "role": "employee",
-      "scope": "own",
-      "action": "read",
-      "entity": "leaveRequest"
-    },
-    {
-      "role": "employee",
-      "scope": "own",
-      "action": "create",
-      "entity": "leaveRequest"
-    },
-    {
-      "role": "employee",
-      "scope": "own",
-      "action": "update",
-      "entity": "leaveRequest"
-    },
-    {
-      "role": "employee",
-      "scope": "own",
-      "action": "delete",
-      "entity": "leaveRequest"
-    },
-    {
-      "role": "manager",
+      "role": "hrAdmin",
       "scope": "all",
       "action": "read",
-      "entity": "leaveRequest"
+      "entity": "leaveBalance"
     },
     {
-      "role": "manager",
-      "scope": "own",
-      "action": "create",
-      "entity": "leaveRequest"
-    },
-    {
-      "role": "manager",
-      "scope": "own",
-      "action": "update",
-      "entity": "leaveRequest"
-    },
-    {
-      "role": "manager",
-      "scope": "own",
-      "action": "delete",
-      "entity": "leaveRequest"
-    },
-    {
-      "role": "admin",
-      "scope": "all",
-      "action": "read",
-      "entity": "leaveRequest"
-    },
-    {
-      "role": "admin",
+      "role": "hrAdmin",
       "scope": "all",
       "action": "create",
-      "entity": "leaveRequest"
+      "entity": "leaveBalance"
     },
     {
-      "role": "admin",
+      "role": "hrAdmin",
       "scope": "all",
       "action": "update",
-      "entity": "leaveRequest"
+      "entity": "leaveBalance"
     },
     {
-      "role": "admin",
+      "role": "hrAdmin",
       "scope": "all",
       "action": "delete",
-      "entity": "leaveRequest"
+      "entity": "leaveBalance"
     },
     {
       "role": "employee",
@@ -200,52 +213,52 @@
       "entity": "leaveBalance"
     },
     {
-      "role": "manager",
+      "role": "hrAdmin",
       "scope": "all",
       "action": "read",
-      "entity": "leaveBalance"
+      "entity": "leaveRequest"
     },
     {
-      "role": "manager",
-      "scope": "none",
+      "role": "hrAdmin",
+      "scope": "all",
       "action": "create",
-      "entity": "leaveBalance"
+      "entity": "leaveRequest"
     },
     {
-      "role": "manager",
-      "scope": "none",
+      "role": "hrAdmin",
+      "scope": "all",
       "action": "update",
-      "entity": "leaveBalance"
+      "entity": "leaveRequest"
     },
     {
-      "role": "manager",
-      "scope": "none",
+      "role": "hrAdmin",
+      "scope": "all",
       "action": "delete",
-      "entity": "leaveBalance"
+      "entity": "leaveRequest"
     },
     {
-      "role": "admin",
+      "role": "employee",
       "scope": "all",
       "action": "read",
-      "entity": "leaveBalance"
+      "entity": "leaveRequest"
     },
     {
-      "role": "admin",
+      "role": "employee",
       "scope": "all",
       "action": "create",
-      "entity": "leaveBalance"
+      "entity": "leaveRequest"
     },
     {
-      "role": "admin",
-      "scope": "all",
+      "role": "employee",
+      "scope": "own",
       "action": "update",
-      "entity": "leaveBalance"
+      "entity": "leaveRequest"
     },
     {
-      "role": "admin",
-      "scope": "all",
+      "role": "employee",
+      "scope": "own",
       "action": "delete",
-      "entity": "leaveBalance"
+      "entity": "leaveRequest"
     }
   ],
   "workflows": [
@@ -254,7 +267,7 @@
       "states": [
         {
           "id": "submitted",
-          "label": "Waiting"
+          "label": "Submitted"
         },
         {
           "id": "approved",
@@ -280,22 +293,20 @@
           "from": [
             "submitted"
           ],
-          "label": "Approve",
+          "label": "Approve Request",
           "roles": [
-            "manager",
-            "admin"
+            "hrAdmin"
           ],
-          "scope": "notOwn",
+          "scope": "all",
           "effects": [
             {
               "by": {
-                "to": "endDate",
-                "from": "startDate",
-                "kind": "days"
+                "kind": "field",
+                "field": "requestedDays"
               },
               "op": "subtract",
-              "ref": "balance",
-              "field": "daysLeft"
+              "ref": "leaveBalance",
+              "field": "remainingDays"
             }
           ]
         },
@@ -305,52 +316,92 @@
           "from": [
             "submitted"
           ],
-          "label": "Reject",
+          "label": "Reject Request",
           "roles": [
-            "manager",
-            "admin"
+            "hrAdmin"
           ],
-          "scope": "notOwn",
+          "scope": "all",
           "effects": []
         },
         {
-          "id": "cancel",
+          "id": "cancelSubmitted",
           "to": "cancelled",
           "from": [
             "submitted"
           ],
-          "label": "Cancel",
+          "label": "Cancel Request",
           "roles": [
             "employee",
-            "manager"
+            "hrAdmin"
           ],
           "scope": "own",
           "effects": []
+        },
+        {
+          "id": "cancelApproved",
+          "to": "cancelled",
+          "from": [
+            "approved"
+          ],
+          "label": "Cancel Approved Leave",
+          "roles": [
+            "hrAdmin"
+          ],
+          "scope": "all",
+          "effects": [
+            {
+              "by": {
+                "kind": "field",
+                "field": "requestedDays"
+              },
+              "op": "add",
+              "ref": "leaveBalance",
+              "field": "remainingDays"
+            }
+          ]
         }
       ]
     }
   ],
   "rules": [
     {
-      "id": "datesInOrder",
+      "id": "dateOrderValid",
       "on": [
         "create",
         "update"
       ],
-      "op": "gte",
+      "op": "lte",
       "left": {
-        "kind": "field",
-        "field": "endDate"
-      },
-      "right": {
         "kind": "field",
         "field": "startDate"
       },
+      "right": {
+        "kind": "field",
+        "field": "endDate"
+      },
       "entity": "leaveRequest",
-      "message": "The last day cannot be before the first day."
+      "message": "Start date must be earlier than or equal to the end date."
     },
     {
-      "id": "withinBalance",
+      "id": "positiveRequestedDays",
+      "on": [
+        "create",
+        "update"
+      ],
+      "op": "gt",
+      "left": {
+        "kind": "field",
+        "field": "requestedDays"
+      },
+      "right": {
+        "kind": "value",
+        "value": 0
+      },
+      "entity": "leaveRequest",
+      "message": "Requested days must be greater than zero."
+    },
+    {
+      "id": "balanceSufficiency",
       "on": [
         "create",
         "update",
@@ -358,78 +409,110 @@
       ],
       "op": "lte",
       "left": {
-        "to": "endDate",
-        "from": "startDate",
-        "kind": "days"
+        "kind": "field",
+        "field": "requestedDays"
       },
       "right": {
-        "ref": "balance",
+        "ref": "leaveBalance",
         "kind": "related",
-        "field": "daysLeft"
+        "field": "remainingDays"
       },
       "entity": "leaveRequest",
-      "message": "This request is longer than the days left."
+      "message": "Requested days cannot exceed the remaining days on the selected leave balance."
+    },
+    {
+      "id": "positiveAllocation",
+      "on": [
+        "create",
+        "update"
+      ],
+      "op": "gte",
+      "left": {
+        "kind": "field",
+        "field": "allocatedDays"
+      },
+      "right": {
+        "kind": "value",
+        "value": 0
+      },
+      "entity": "leaveBalance",
+      "message": "Allocated allowance days cannot be negative."
     }
   ],
   "screens": [
     {
-      "id": "overview",
-      "name": "Overview",
+      "id": "hrDashboard",
+      "name": "HR Operations Hub",
       "type": "dashboard",
       "roles": [
-        "employee",
-        "manager",
-        "admin"
+        "hrAdmin"
       ],
-      "entity": "leaveRequest",
-      "purpose": "What is waiting and what was decided."
+      "purpose": "Monitor pending leave submissions, organizational leave utilization, and operational balances."
     },
     {
-      "id": "requests",
-      "name": "Requests",
+      "id": "teamCalendar",
+      "name": "Team Absence Calendar",
       "type": "list",
       "roles": [
         "employee",
-        "manager",
-        "admin"
+        "hrAdmin"
       ],
       "entity": "leaveRequest",
-      "purpose": "Every leave request you can see."
+      "purpose": "View all scheduled and approved employee leaves across the organization to avoid coverage overlaps."
     },
     {
-      "id": "newRequest",
-      "name": "New request",
+      "id": "requestLeaveForm",
+      "name": "Submit Leave Request",
       "type": "form",
       "roles": [
         "employee",
-        "manager"
+        "hrAdmin"
       ],
       "entity": "leaveRequest",
-      "purpose": "Ask for time off."
+      "purpose": "Submit a new leave application against an available allowance balance."
     },
     {
-      "id": "requestDetail",
-      "name": "Request",
+      "id": "leaveRequestDetail",
+      "name": "Leave Request Details",
       "type": "detail",
       "roles": [
         "employee",
-        "manager",
-        "admin"
+        "hrAdmin"
       ],
       "entity": "leaveRequest",
-      "purpose": "One leave request."
+      "purpose": "Review request dates, notes, and approval status, and trigger approval or cancellation transitions."
     },
     {
-      "id": "balances",
-      "name": "Leave balances",
+      "id": "leaveBalancesList",
+      "name": "Leave Allowances",
       "type": "list",
       "roles": [
         "employee",
-        "manager",
-        "admin"
+        "hrAdmin"
       ],
       "entity": "leaveBalance",
-      "purpose": "Days each person has left."
+      "purpose": "View leave allowances and remaining day balances (employees see their own, HR views all)."
+    },
+    {
+      "id": "leaveBalanceDetail",
+      "name": "Leave Balance Details",
+      "type": "detail",
+      "roles": [
+        "employee",
+        "hrAdmin"
+      ],
+      "entity": "leaveBalance",
+      "purpose": "Inspect total allocation, remaining days, and employee assignment for a leave allowance record."
+    },
+    {
+      "id": "newBalanceForm",
+      "name": "New Leave Balance",
+      "type": "form",
+      "roles": [
+        "hrAdmin"
+      ],
+      "entity": "leaveBalance",
+      "purpose": "Assign annual leave allowances and quotas to an employee for a specific category and year."
     }
   ]
 }

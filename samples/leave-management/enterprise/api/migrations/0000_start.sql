@@ -1,4 +1,4 @@
-create table "users" ("id" uuid primary key default gen_random_uuid(), "name" text not null, "email" text not null unique, "role" text not null check ("role" in ('employee', 'manager', 'admin')), "password_hash" text not null, "active" boolean not null default true, "created_at" timestamptz not null default now());
+create table "users" ("id" uuid primary key default gen_random_uuid(), "name" text not null, "email" text not null unique, "role" text not null check ("role" in ('hrAdmin', 'employee')), "password_hash" text not null, "active" boolean not null default true, "created_at" timestamptz not null default now());
 --> statement-breakpoint
 create table "sessions" ("token_hash" text primary key, "user_id" uuid not null references "users" on delete cascade, "csrf" text not null, "expires_at" timestamptz not null);
 --> statement-breakpoint
@@ -16,31 +16,41 @@ create trigger "audit_append_only" before update or delete or truncate on "audit
 --> statement-breakpoint
 create table "leaveBalance" (
   "id" uuid primary key default gen_random_uuid(),
-  "person" uuid not null constraint "leaveBalance_person_unique" unique references "users" on delete restrict,
-  "daysLeft" double precision not null check ("daysLeft" >= 0) check ("daysLeft" <= 365),
+  "balanceTitle" text not null,
+  "employee" uuid not null references "users" on delete restrict,
+  "category" text not null check ("category" in ('Vacation', 'Sick', 'Personal', 'Unpaid')),
+  "year" integer not null check ("year" >= 2020) check ("year" <= 2040),
+  "allocatedDays" double precision not null check ("allocatedDays" >= 0),
+  "remainingDays" double precision not null check ("remainingDays" >= 0),
   "createdAt" timestamptz not null default now(),
   "updatedAt" timestamptz not null default now()
 );
+--> statement-breakpoint
+create index "leaveBalance_employee_index" on "leaveBalance" ("employee");
 --> statement-breakpoint
 create index "leaveBalance_created_index" on "leaveBalance" ("createdAt" desc, "id");
 --> statement-breakpoint
 create table "leaveRequest" (
   "id" uuid primary key default gen_random_uuid(),
-  "employee" uuid not null references "users" on delete restrict,
-  "balance" uuid not null,
-  "leaveType" text not null check ("leaveType" in ('Annual', 'Sick', 'Unpaid')),
+  "requestTitle" text not null,
+  "requester" uuid not null references "users" on delete restrict,
+  "leaveBalance" uuid not null,
+  "category" text not null check ("category" in ('Vacation', 'Sick', 'Personal', 'Unpaid')),
   "startDate" date not null,
   "endDate" date not null,
+  "requestedDays" double precision not null check ("requestedDays" >= 0.5),
+  "emergencyContactPhone" text,
   "reason" text,
+  "hrNotes" text,
   "status" text not null check ("status" in ('submitted', 'approved', 'rejected', 'cancelled')),
   "createdAt" timestamptz not null default now(),
   "updatedAt" timestamptz not null default now()
 );
 --> statement-breakpoint
-create index "leaveRequest_employee_index" on "leaveRequest" ("employee");
+create index "leaveRequest_requester_index" on "leaveRequest" ("requester");
 --> statement-breakpoint
-create index "leaveRequest_balance_index" on "leaveRequest" ("balance");
+create index "leaveRequest_leaveBalance_index" on "leaveRequest" ("leaveBalance");
 --> statement-breakpoint
 create index "leaveRequest_created_index" on "leaveRequest" ("createdAt" desc, "id");
 --> statement-breakpoint
-alter table "leaveRequest" add constraint "leaveRequest_balance_link" foreign key ("balance") references "leaveBalance" on delete restrict;
+alter table "leaveRequest" add constraint "leaveRequest_leaveBalance_link" foreign key ("leaveBalance") references "leaveBalance" on delete restrict;

@@ -3,20 +3,28 @@ import { boolean, date, doublePrecision, integer, pgTable, text, timestamp, uuid
 
 export const leaveBalanceTable = pgTable("leaveBalance", {
   id: uuid('id').primaryKey().defaultRandom(),
-  person: uuid("person").notNull().unique(),
-  daysLeft: doublePrecision("daysLeft").notNull(),
+  balanceTitle: text("balanceTitle").notNull(),
+  employee: uuid("employee").notNull(),
+  category: text("category").notNull(),
+  year: integer("year").notNull(),
+  allocatedDays: doublePrecision("allocatedDays").notNull(),
+  remainingDays: doublePrecision("remainingDays").notNull(),
   createdAt: timestamp('createdAt', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updatedAt', { withTimezone: true }).notNull().defaultNow(),
 });
 
 export const leaveRequestTable = pgTable("leaveRequest", {
   id: uuid('id').primaryKey().defaultRandom(),
-  employee: uuid("employee").notNull(),
-  balance: uuid("balance").notNull(),
-  leaveType: text("leaveType").notNull(),
+  requestTitle: text("requestTitle").notNull(),
+  requester: uuid("requester").notNull(),
+  leaveBalance: uuid("leaveBalance").notNull(),
+  category: text("category").notNull(),
   startDate: date("startDate", { mode: 'string' }).notNull(),
   endDate: date("endDate", { mode: 'string' }).notNull(),
+  requestedDays: doublePrecision("requestedDays").notNull(),
+  emergencyContactPhone: text("emergencyContactPhone"),
   reason: text("reason"),
+  hrNotes: text("hrNotes"),
   status: text('status').notNull(),
   createdAt: timestamp('createdAt', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updatedAt', { withTimezone: true }).notNull().defaultNow(),

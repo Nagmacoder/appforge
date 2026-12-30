@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Leave Desk API",
+    "title": "Leave Management & Absence Tracker API",
     "version": "1.0.0",
     "description": "Changes need the x-csrf-token header, with the value returned by login or me."
   },
@@ -741,7 +741,8 @@
               "enum": [
                 "approve",
                 "reject",
-                "cancel"
+                "cancelSubmitted",
+                "cancelApproved"
               ]
             }
           }
@@ -835,9 +836,8 @@
           "role": {
             "type": "string",
             "enum": [
-              "employee",
-              "manager",
-              "admin"
+              "hrAdmin",
+              "employee"
             ]
           }
         },
@@ -869,9 +869,8 @@
               "role": {
                 "type": "string",
                 "enum": [
-                  "employee",
-                  "manager",
-                  "admin"
+                  "hrAdmin",
+                  "employee"
                 ]
               }
             },
@@ -931,9 +930,8 @@
           "role": {
             "type": "string",
             "enum": [
-              "employee",
-              "manager",
-              "admin"
+              "hrAdmin",
+              "employee"
             ]
           },
           "password": {
@@ -961,9 +959,8 @@
           "role": {
             "type": "string",
             "enum": [
-              "employee",
-              "manager",
-              "admin"
+              "hrAdmin",
+              "employee"
             ]
           },
           "active": {
@@ -985,15 +982,38 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
           },
-          "person": {
+          "balanceTitle": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "employee": {
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
           },
-          "daysLeft": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "Vacation",
+              "Sick",
+              "Personal",
+              "Unpaid"
+            ]
+          },
+          "year": {
+            "type": "integer",
+            "minimum": 2020,
+            "maximum": 2040
+          },
+          "allocatedDays": {
             "type": "number",
             "minimum": 0,
-            "maximum": 365
+            "maximum": 10000000000000
+          },
+          "remainingDays": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000
           },
           "createdAt": {
             "type": "string",
@@ -1008,8 +1028,12 @@
         },
         "required": [
           "id",
-          "person",
-          "daysLeft",
+          "balanceTitle",
+          "employee",
+          "category",
+          "year",
+          "allocatedDays",
+          "remainingDays",
           "createdAt",
           "updatedAt"
         ],
@@ -1018,7 +1042,18 @@
       "LeaveBalanceInput": {
         "type": "object",
         "properties": {
-          "person": {
+          "balanceTitle": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "employee": {
             "anyOf": [
               {
                 "type": "string",
@@ -1030,12 +1065,52 @@
               }
             ]
           },
-          "daysLeft": {
+          "category": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "Vacation",
+                  "Sick",
+                  "Personal",
+                  "Unpaid"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 2020,
+                "maximum": 2040
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "allocatedDays": {
             "anyOf": [
               {
                 "type": "number",
                 "minimum": 0,
-                "maximum": 365
+                "maximum": 10000000000000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "remainingDays": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000000000000
               },
               {
                 "type": "null"
@@ -1053,21 +1128,26 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
           },
-          "employee": {
+          "requestTitle": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "requester": {
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
           },
-          "balance": {
+          "leaveBalance": {
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
           },
-          "leaveType": {
+          "category": {
             "type": "string",
             "enum": [
-              "Annual",
+              "Vacation",
               "Sick",
+              "Personal",
               "Unpaid"
             ]
           },
@@ -1081,7 +1161,34 @@
             "format": "date",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
           },
+          "requestedDays": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 10000000000000
+          },
+          "emergencyContactPhone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 10000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hrNotes": {
             "anyOf": [
               {
                 "type": "string",
@@ -1114,12 +1221,16 @@
         },
         "required": [
           "id",
-          "employee",
-          "balance",
-          "leaveType",
+          "requestTitle",
+          "requester",
+          "leaveBalance",
+          "category",
           "startDate",
           "endDate",
+          "requestedDays",
+          "emergencyContactPhone",
           "reason",
+          "hrNotes",
           "status",
           "createdAt",
           "updatedAt"
@@ -1129,7 +1240,18 @@
       "LeaveRequestInput": {
         "type": "object",
         "properties": {
-          "employee": {
+          "requestTitle": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "requester": {
             "anyOf": [
               {
                 "type": "string",
@@ -1141,7 +1263,7 @@
               }
             ]
           },
-          "balance": {
+          "leaveBalance": {
             "anyOf": [
               {
                 "type": "string",
@@ -1153,13 +1275,14 @@
               }
             ]
           },
-          "leaveType": {
+          "category": {
             "anyOf": [
               {
                 "type": "string",
                 "enum": [
-                  "Annual",
+                  "Vacation",
                   "Sick",
+                  "Personal",
                   "Unpaid"
                 ]
               },
@@ -1192,7 +1315,41 @@
               }
             ]
           },
+          "requestedDays": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.5,
+                "maximum": 10000000000000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "emergencyContactPhone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 10000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hrNotes": {
             "anyOf": [
               {
                 "type": "string",

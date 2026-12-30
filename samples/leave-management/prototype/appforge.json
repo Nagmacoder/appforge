@@ -1,47 +1,59 @@
 {
   "spec": {
-    "name": "Leave Desk",
+    "name": "Leave Management & Absence Tracker",
     "roles": [
+      {
+        "id": "hrAdmin",
+        "name": "HR Operations",
+        "isAdmin": true,
+        "description": "Central HR and operations team members who manage leave balances, configure allowances, and approve or reject leave requests."
+      },
       {
         "id": "employee",
         "name": "Employee",
         "isAdmin": false,
-        "description": "Requests leave and follows their own requests."
-      },
-      {
-        "id": "manager",
-        "name": "Manager",
-        "isAdmin": false,
-        "description": "Reviews requests from other people."
-      },
-      {
-        "id": "admin",
-        "name": "Administrator",
-        "isAdmin": true,
-        "description": "Manages people and sees everything."
+        "description": "Standard staff member who submits leave requests, tracks personal balances, and views the team absence calendar."
       }
     ],
     "rules": [
       {
-        "id": "datesInOrder",
+        "id": "dateOrderValid",
         "on": [
           "create",
           "update"
         ],
-        "op": "gte",
+        "op": "lte",
         "left": {
-          "kind": "field",
-          "field": "endDate"
-        },
-        "right": {
           "kind": "field",
           "field": "startDate"
         },
+        "right": {
+          "kind": "field",
+          "field": "endDate"
+        },
         "entity": "leaveRequest",
-        "message": "The last day cannot be before the first day."
+        "message": "Start date must be earlier than or equal to the end date."
       },
       {
-        "id": "withinBalance",
+        "id": "positiveRequestedDays",
+        "on": [
+          "create",
+          "update"
+        ],
+        "op": "gt",
+        "left": {
+          "kind": "field",
+          "field": "requestedDays"
+        },
+        "right": {
+          "kind": "value",
+          "value": 0
+        },
+        "entity": "leaveRequest",
+        "message": "Requested days must be greater than zero."
+      },
+      {
+        "id": "balanceSufficiency",
         "on": [
           "create",
           "update",
@@ -49,111 +61,125 @@
         ],
         "op": "lte",
         "left": {
-          "to": "endDate",
-          "from": "startDate",
-          "kind": "days"
+          "kind": "field",
+          "field": "requestedDays"
         },
         "right": {
-          "ref": "balance",
+          "ref": "leaveBalance",
           "kind": "related",
-          "field": "daysLeft"
+          "field": "remainingDays"
         },
         "entity": "leaveRequest",
-        "message": "This request is longer than the days left."
+        "message": "Requested days cannot exceed the remaining days on the selected leave balance."
+      },
+      {
+        "id": "positiveAllocation",
+        "on": [
+          "create",
+          "update"
+        ],
+        "op": "gte",
+        "left": {
+          "kind": "field",
+          "field": "allocatedDays"
+        },
+        "right": {
+          "kind": "value",
+          "value": 0
+        },
+        "entity": "leaveBalance",
+        "message": "Allocated allowance days cannot be negative."
       }
     ],
     "screens": [
       {
-        "id": "overview",
-        "name": "Overview",
+        "id": "hrDashboard",
+        "name": "HR Operations Hub",
         "type": "dashboard",
         "roles": [
-          "employee",
-          "manager",
-          "admin"
+          "hrAdmin"
         ],
-        "entity": "leaveRequest",
-        "purpose": "What is waiting and what was decided."
+        "purpose": "Monitor pending leave submissions, organizational leave utilization, and operational balances."
       },
       {
-        "id": "requests",
-        "name": "Requests",
+        "id": "teamCalendar",
+        "name": "Team Absence Calendar",
         "type": "list",
         "roles": [
           "employee",
-          "manager",
-          "admin"
+          "hrAdmin"
         ],
         "entity": "leaveRequest",
-        "purpose": "Every leave request you can see."
+        "purpose": "View all scheduled and approved employee leaves across the organization to avoid coverage overlaps."
       },
       {
-        "id": "newRequest",
-        "name": "New request",
+        "id": "requestLeaveForm",
+        "name": "Submit Leave Request",
         "type": "form",
         "roles": [
           "employee",
-          "manager"
+          "hrAdmin"
         ],
         "entity": "leaveRequest",
-        "purpose": "Ask for time off."
+        "purpose": "Submit a new leave application against an available allowance balance."
       },
       {
-        "id": "requestDetail",
-        "name": "Request",
+        "id": "leaveRequestDetail",
+        "name": "Leave Request Details",
         "type": "detail",
         "roles": [
           "employee",
-          "manager",
-          "admin"
+          "hrAdmin"
         ],
         "entity": "leaveRequest",
-        "purpose": "One leave request."
+        "purpose": "Review request dates, notes, and approval status, and trigger approval or cancellation transitions."
       },
       {
-        "id": "balances",
-        "name": "Leave balances",
+        "id": "leaveBalancesList",
+        "name": "Leave Allowances",
         "type": "list",
         "roles": [
           "employee",
-          "manager",
-          "admin"
+          "hrAdmin"
         ],
         "entity": "leaveBalance",
-        "purpose": "Days each person has left."
+        "purpose": "View leave allowances and remaining day balances (employees see their own, HR views all)."
+      },
+      {
+        "id": "leaveBalanceDetail",
+        "name": "Leave Balance Details",
+        "type": "detail",
+        "roles": [
+          "employee",
+          "hrAdmin"
+        ],
+        "entity": "leaveBalance",
+        "purpose": "Inspect total allocation, remaining days, and employee assignment for a leave allowance record."
+      },
+      {
+        "id": "newBalanceForm",
+        "name": "New Leave Balance",
+        "type": "form",
+        "roles": [
+          "hrAdmin"
+        ],
+        "entity": "leaveBalance",
+        "purpose": "Assign annual leave allowances and quotas to an employee for a specific category and year."
       }
     ],
-    "summary": "Employees request time off. Managers approve or reject requests. An administrator manages people.",
+    "summary": "An internal web application for employees to submit leave requests and for central HR/Operations to review, approve, and track annual leave allowances with automatic balance deductions and a shared absence calendar.",
     "entities": [
       {
         "id": "leaveBalance",
-        "name": "Leave balance",
+        "name": "Leave Balance",
         "fields": [
           {
-            "id": "person",
-            "type": "user",
-            "label": "Employee",
-            "unique": true,
-            "required": true
-          },
-          {
-            "id": "daysLeft",
-            "max": 365,
-            "min": 0,
-            "type": "number",
-            "label": "Days left",
+            "id": "balanceTitle",
+            "type": "text",
+            "label": "Balance Label",
             "unique": false,
             "required": true
-          }
-        ],
-        "plural": "Leave balances",
-        "ownerField": "person",
-        "titleField": "person"
-      },
-      {
-        "id": "leaveRequest",
-        "name": "Leave request",
-        "fields": [
+          },
           {
             "id": "employee",
             "type": "user",
@@ -162,21 +188,83 @@
             "required": true
           },
           {
-            "id": "balance",
-            "ref": "leaveBalance",
-            "type": "ref",
-            "label": "Leave balance",
+            "id": "category",
+            "type": "enum",
+            "label": "Category",
+            "unique": false,
+            "options": [
+              "Vacation",
+              "Sick",
+              "Personal",
+              "Unpaid"
+            ],
+            "required": true
+          },
+          {
+            "id": "year",
+            "max": 2040,
+            "min": 2020,
+            "type": "integer",
+            "label": "Calendar Year",
             "unique": false,
             "required": true
           },
           {
-            "id": "leaveType",
+            "id": "allocatedDays",
+            "min": 0,
+            "type": "number",
+            "label": "Allocated Days",
+            "unique": false,
+            "required": true
+          },
+          {
+            "id": "remainingDays",
+            "min": 0,
+            "type": "number",
+            "label": "Remaining Days",
+            "unique": false,
+            "required": true
+          }
+        ],
+        "plural": "Leave Balances",
+        "ownerField": "employee",
+        "titleField": "balanceTitle"
+      },
+      {
+        "id": "leaveRequest",
+        "name": "Leave Request",
+        "fields": [
+          {
+            "id": "requestTitle",
+            "type": "text",
+            "label": "Request Title",
+            "unique": false,
+            "required": true
+          },
+          {
+            "id": "requester",
+            "type": "user",
+            "label": "Employee",
+            "unique": false,
+            "required": true
+          },
+          {
+            "id": "leaveBalance",
+            "ref": "leaveBalance",
+            "type": "ref",
+            "label": "Leave Allowance Account",
+            "unique": false,
+            "required": true
+          },
+          {
+            "id": "category",
             "type": "enum",
-            "label": "Type of leave",
+            "label": "Leave Category",
             "unique": false,
             "options": [
-              "Annual",
+              "Vacation",
               "Sick",
+              "Personal",
               "Unpaid"
             ],
             "required": true
@@ -184,54 +272,96 @@
           {
             "id": "startDate",
             "type": "date",
-            "label": "First day",
+            "label": "Start Date",
             "unique": false,
             "required": true
           },
           {
             "id": "endDate",
             "type": "date",
-            "label": "Last day",
+            "label": "End Date",
             "unique": false,
             "required": true
           },
           {
+            "id": "requestedDays",
+            "min": 0.5,
+            "type": "number",
+            "label": "Requested Days Count",
+            "unique": false,
+            "required": true
+          },
+          {
+            "id": "emergencyContactPhone",
+            "type": "text",
+            "label": "Emergency Contact Phone",
+            "unique": false,
+            "required": false
+          },
+          {
             "id": "reason",
             "type": "longtext",
-            "label": "Reason",
+            "label": "Reason / Handover Notes",
+            "unique": false,
+            "required": false
+          },
+          {
+            "id": "hrNotes",
+            "type": "longtext",
+            "label": "HR Review Notes",
             "unique": false,
             "required": false
           }
         ],
-        "plural": "Leave requests",
-        "ownerField": "employee",
-        "titleField": "leaveType"
+        "plural": "Leave Requests",
+        "ownerField": "requester",
+        "titleField": "requestTitle"
       }
     ],
     "features": [
       {
-        "id": "request",
+        "id": "leaveApplication",
         "acceptance": [
-          "An employee can send a request with a type, first day and last day",
-          "A last day before the first day is refused"
+          "Employee chooses from Vacation, Sick, Personal, or Unpaid categories linked to their balance.",
+          "Employee can optionally enter an emergency contact phone number.",
+          "System prevents submitting when requested days exceed available remaining days on the linked balance.",
+          "Submitting creates a request in Submitted state."
         ],
-        "description": "Employees can request leave"
+        "description": "Employees can request time off by selecting an eligible leave category, entering start and end dates, specifying requested days count, and optionally providing an emergency contact phone number."
       },
       {
-        "id": "decide",
+        "id": "hrApprovalWorkflow",
         "acceptance": [
-          "A manager can approve a waiting request",
-          "A manager cannot approve their own request"
+          "HR Operations can view all submitted requests.",
+          "Approving a request changes its state to Approved and decrements the employee remaining balance by the requested days.",
+          "Rejecting a request moves it to Rejected without balance change.",
+          "Employees cannot approve requests."
         ],
-        "description": "Managers can approve or reject"
+        "description": "Central HR/Operations team reviews submitted requests and can approve or reject them."
       },
       {
-        "id": "balance",
+        "id": "cancelAndRestore",
         "acceptance": [
-          "A request longer than the days left is refused",
-          "Approving a request reduces the days left"
+          "HR Operations can cancel an approved request.",
+          "The remaining days on the employee's balance are credited back by the requested days amount."
         ],
-        "description": "Each employee has a leave balance"
+        "description": "Allowing cancellation of approved leaves restores the days back to the employee's balance."
+      },
+      {
+        "id": "sharedCalendar",
+        "acceptance": [
+          "Employees can view all leave requests and filter by status or date.",
+          "Employees can view their own leave requests and personal remaining day balances."
+        ],
+        "description": "All employees can browse a shared absence schedule to see team member time off."
+      },
+      {
+        "id": "manageBalances",
+        "acceptance": [
+          "HR can create balances specifying employee, category, year, and allocated days.",
+          "Employees can only view their own balances."
+        ],
+        "description": "HR can create and maintain annual balances for every employee across categories."
       }
     ],
     "workflows": [
@@ -240,7 +370,7 @@
         "states": [
           {
             "id": "submitted",
-            "label": "Waiting"
+            "label": "Submitted"
           },
           {
             "id": "approved",
@@ -266,22 +396,20 @@
             "from": [
               "submitted"
             ],
-            "label": "Approve",
+            "label": "Approve Request",
             "roles": [
-              "manager",
-              "admin"
+              "hrAdmin"
             ],
-            "scope": "notOwn",
+            "scope": "all",
             "effects": [
               {
                 "by": {
-                  "to": "endDate",
-                  "from": "startDate",
-                  "kind": "days"
+                  "kind": "field",
+                  "field": "requestedDays"
                 },
                 "op": "subtract",
-                "ref": "balance",
-                "field": "daysLeft"
+                "ref": "leaveBalance",
+                "field": "remainingDays"
               }
             ]
           },
@@ -291,112 +419,91 @@
             "from": [
               "submitted"
             ],
-            "label": "Reject",
+            "label": "Reject Request",
             "roles": [
-              "manager",
-              "admin"
+              "hrAdmin"
             ],
-            "scope": "notOwn",
+            "scope": "all",
             "effects": []
           },
           {
-            "id": "cancel",
+            "id": "cancelSubmitted",
             "to": "cancelled",
             "from": [
               "submitted"
             ],
-            "label": "Cancel",
+            "label": "Cancel Request",
             "roles": [
               "employee",
-              "manager"
+              "hrAdmin"
             ],
             "scope": "own",
             "effects": []
+          },
+          {
+            "id": "cancelApproved",
+            "to": "cancelled",
+            "from": [
+              "approved"
+            ],
+            "label": "Cancel Approved Leave",
+            "roles": [
+              "hrAdmin"
+            ],
+            "scope": "all",
+            "effects": [
+              {
+                "by": {
+                  "kind": "field",
+                  "field": "requestedDays"
+                },
+                "op": "add",
+                "ref": "leaveBalance",
+                "field": "remainingDays"
+              }
+            ]
           }
         ]
       }
     ],
     "outOfScope": [
-      "Email notifications",
-      "Checking for overlapping requests"
+      "Automatic regional public holiday calendars and weekend skipping calculations.",
+      "Automated periodic accrual background jobs (e.g., bi-weekly fractional day accrual).",
+      "iCalendar (.ics) export or sync with external calendars (e.g., Google Calendar, Outlook).",
+      "Email or push notification delivery on status transitions.",
+      "Multi-step sequential departmental manager approval trees."
     ],
     "assumptions": [
-      "Any manager can decide on any request except their own.",
-      "Weekends and public holidays count as leave days.",
-      "An administrator sets each starting balance."
+      "Employees enter the net working days requested in requestedDays so weekends and public holidays can be accounted for.",
+      "Emergency contact phone number on leave requests is optional to accommodate employees whose leave does not require off-grid emergency reachability.",
+      "HR sets up annual leave allowance records (leaveBalance) per employee for applicable categories at onboarding or at the start of each calendar year.",
+      "All employees have visibility into the shared team absence list to coordinate work schedules.",
+      "Employees may cancel their own pending requests prior to review, while HR handles post-approval cancellations."
     ],
     "permissions": [
       {
-        "role": "employee",
-        "scope": "own",
-        "action": "read",
-        "entity": "leaveRequest"
-      },
-      {
-        "role": "employee",
-        "scope": "own",
-        "action": "create",
-        "entity": "leaveRequest"
-      },
-      {
-        "role": "employee",
-        "scope": "own",
-        "action": "update",
-        "entity": "leaveRequest"
-      },
-      {
-        "role": "employee",
-        "scope": "own",
-        "action": "delete",
-        "entity": "leaveRequest"
-      },
-      {
-        "role": "manager",
+        "role": "hrAdmin",
         "scope": "all",
         "action": "read",
-        "entity": "leaveRequest"
+        "entity": "leaveBalance"
       },
       {
-        "role": "manager",
-        "scope": "own",
-        "action": "create",
-        "entity": "leaveRequest"
-      },
-      {
-        "role": "manager",
-        "scope": "own",
-        "action": "update",
-        "entity": "leaveRequest"
-      },
-      {
-        "role": "manager",
-        "scope": "own",
-        "action": "delete",
-        "entity": "leaveRequest"
-      },
-      {
-        "role": "admin",
-        "scope": "all",
-        "action": "read",
-        "entity": "leaveRequest"
-      },
-      {
-        "role": "admin",
+        "role": "hrAdmin",
         "scope": "all",
         "action": "create",
-        "entity": "leaveRequest"
+        "entity": "leaveBalance"
       },
       {
-        "role": "admin",
+        "role": "hrAdmin",
         "scope": "all",
         "action": "update",
-        "entity": "leaveRequest"
+        "entity": "leaveBalance"
       },
       {
-        "role": "admin",
+        "role": "hrAdmin",
         "scope": "all",
         "action": "delete",
-        "entity": "leaveRequest"
+        "entity": "leaveBalance"
       },
       {
         "role": "employee",
@@ -423,78 +530,168 @@
         "entity": "leaveBalance"
       },
       {
-        "role": "manager",
+        "role": "hrAdmin",
         "scope": "all",
         "action": "read",
-        "entity": "leaveBalance"
+        "entity": "leaveRequest"
       },
       {
-        "role": "manager",
-        "scope": "none",
+        "role": "hrAdmin",
+        "scope": "all",
         "action": "create",
-        "entity": "leaveBalance"
+        "entity": "leaveRequest"
       },
       {
-        "role": "manager",
-        "scope": "none",
+        "role": "hrAdmin",
+        "scope": "all",
         "action": "update",
-        "entity": "leaveBalance"
+        "entity": "leaveRequest"
       },
       {
-        "role": "manager",
-        "scope": "none",
+        "role": "hrAdmin",
+        "scope": "all",
         "action": "delete",
-        "entity": "leaveBalance"
+        "entity": "leaveRequest"
       },
       {
-        "role": "admin",
+        "role": "employee",
         "scope": "all",
         "action": "read",
-        "entity": "leaveBalance"
+        "entity": "leaveRequest"
       },
       {
-        "role": "admin",
+        "role": "employee",
         "scope": "all",
         "action": "create",
-        "entity": "leaveBalance"
+        "entity": "leaveRequest"
       },
       {
-        "role": "admin",
-        "scope": "all",
+        "role": "employee",
+        "scope": "own",
         "action": "update",
-        "entity": "leaveBalance"
+        "entity": "leaveRequest"
       },
       {
-        "role": "admin",
-        "scope": "all",
+        "role": "employee",
+        "scope": "own",
         "action": "delete",
-        "entity": "leaveBalance"
+        "entity": "leaveRequest"
       }
     ],
     "schemaVersion": 1
   },
   "accent": "#0f766e",
   "seed": {
+    "leaveBalance": [
+      {
+        "year": 2025,
+        "category": "Vacation",
+        "balanceTitle": "2025 Annual Vacation Allowance",
+        "allocatedDays": 25,
+        "remainingDays": 18
+      },
+      {
+        "year": 2025,
+        "category": "Sick",
+        "balanceTitle": "2025 Paid Sick Leave",
+        "allocatedDays": 10,
+        "remainingDays": 8.5
+      },
+      {
+        "year": 2025,
+        "category": "Personal",
+        "balanceTitle": "2025 Personal Floating Days",
+        "allocatedDays": 3,
+        "remainingDays": 2
+      },
+      {
+        "year": 2025,
+        "category": "Vacation",
+        "balanceTitle": "2025 Vacation Allowance - Engineering",
+        "allocatedDays": 22,
+        "remainingDays": 14
+      },
+      {
+        "year": 2025,
+        "category": "Sick",
+        "balanceTitle": "2025 Sick Leave - Operations",
+        "allocatedDays": 10,
+        "remainingDays": 10
+      },
+      {
+        "year": 2025,
+        "category": "Unpaid",
+        "balanceTitle": "2025 Unpaid Leave Allocation",
+        "allocatedDays": 15,
+        "remainingDays": 15
+      },
+      {
+        "year": 2025,
+        "category": "Vacation",
+        "balanceTitle": "2025 Vacation - Senior Management",
+        "allocatedDays": 28,
+        "remainingDays": 21
+      }
+    ],
     "leaveRequest": [
       {
-        "reason": "Family visit",
-        "leaveType": "Annual"
+        "reason": "Annual family holiday. Handover notes documented in team wiki.",
+        "hrNotes": "Approved; adequate team coverage confirmed.",
+        "category": "Vacation",
+        "requestTitle": "Summer Family Holiday",
+        "requestedDays": 5
       },
       {
-        "reason": "Recovering from flu",
-        "leaveType": "Sick"
+        "reason": "Scheduled wisdom teeth extraction and rest day.",
+        "hrNotes": "Doctor appointment note received.",
+        "category": "Sick",
+        "requestTitle": "Dental Surgery & Recovery",
+        "requestedDays": 2
       },
       {
-        "reason": "Moving house",
-        "leaveType": "Annual"
+        "reason": "Moving into new home and coordinating utility setups.",
+        "hrNotes": "Personal float day applied.",
+        "category": "Personal",
+        "requestTitle": "Apartment Move Day",
+        "requestedDays": 1
+      },
+      {
+        "reason": "Off-peak travel; project sprint deliverables completed ahead of time.",
+        "hrNotes": "",
+        "category": "Vacation",
+        "requestTitle": "Autumn Hiking Getaway",
+        "requestedDays": 4
+      },
+      {
+        "reason": "Fever and doctor-recommended bed rest.",
+        "hrNotes": "Self-certification submitted.",
+        "category": "Sick",
+        "requestTitle": "Flu Recovery",
+        "requestedDays": 1.5
+      },
+      {
+        "reason": "Attending sibling university graduation ceremony.",
+        "hrNotes": "",
+        "category": "Vacation",
+        "requestTitle": "Long Weekend City Break",
+        "requestedDays": 2
+      },
+      {
+        "reason": "Study week for cloud architecture board exam.",
+        "hrNotes": "Line manager and department lead signed off.",
+        "category": "Unpaid",
+        "requestTitle": "Certification Exam Prep",
+        "requestedDays": 5
       }
     ]
   },
   "pages": {
-    "overview": "model",
-    "requests": "standard",
-    "newRequest": "standard",
-    "requestDetail": "standard",
-    "balances": "standard"
+    "hrDashboard": "model",
+    "teamCalendar": "model",
+    "requestLeaveForm": "standard",
+    "leaveRequestDetail": "standard",
+    "leaveBalancesList": "standard",
+    "leaveBalanceDetail": "standard",
+    "newBalanceForm": "standard"
   }
 }

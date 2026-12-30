@@ -2,4 +2,4 @@ $ npm run lint (api)
 Passed
 
 Found 0 warnings and 0 errors.
-Finished in 23ms on 18 files with 96 rules using 2 threads.
+Finished in 67ms on 18 files with 96 rules using 8 threads.

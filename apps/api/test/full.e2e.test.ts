@@ -1,8 +1,7 @@
 // The whole journey through the real interface, server, PostgreSQL and generated apps.
 // Model answers are hand-written (fixtures/leave.ts), so this tests the tool, not a model.
 import { spawn, type ChildProcess } from 'node:child_process';
-import { chmod, mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { chmod, mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { unzipSync } from 'fflate';
 import { launchBrowser, ROOT } from '@appforge/generator-prototype';
@@ -15,7 +14,8 @@ const boot = async () => {
   for (const s of [kid.stdout, kid.stderr]) s!.on('data', b => { log += b; }); for (let i = 0; i < 200; i++) { if (kid.exitCode !== null) throw new Error(log); if (await fetch(`${base}/api/info`).then(r => r.ok, () => false)) return; await new Promise(r => setTimeout(r, 150)); } throw new Error(`Did not start: ${log}`);
 };
 const halt = () => new Promise<void>(r => { kid.once('exit', () => r()); kid.kill('SIGTERM'); });
-beforeAll(async () => { data = await mkdtemp(join(tmpdir(), 'appforge-e2e-')); await chmod(data, 0o755); await boot(); browser = await launchBrowser(); page = await browser.newPage({ viewport: { width: 1440, height: 900 } }); page.on('pageerror', e => errors.push(e.message)); });
+beforeAll(async () => { // Inside the git-ignored data folder, as in real use, because some tools skip ignored files.
+  await mkdir(join(ROOT, 'data'), { recursive: true }); data = await mkdtemp(join(ROOT, 'data', 'e2e-')); await chmod(data, 0o755); await boot(); browser = await launchBrowser(); page = await browser.newPage({ viewport: { width: 1440, height: 900 } }); page.on('pageerror', e => errors.push(e.message)); });
 afterAll(async () => { await browser?.close(); if (kid?.exitCode === null) await halt(); await rm(data, { recursive: true, force: true }); });
 const shot = async (n: string) => { if (shots) await page.screenshot({ path: `${shots}/${n}.png` }); };
 const id = () => page.url().split('#/')[1]!; const state = () => fetch(`${base}/api/projects/${id()}`).then(r => r.json()) as Promise<any>;

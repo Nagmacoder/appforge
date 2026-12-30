@@ -1,6 +1,6 @@
-# Leave Desk (prototype)
+# Leave Management & Absence Tracker (prototype)
 
-Employees request time off. Managers approve or reject requests. An administrator manages people.
+An internal web application for employees to submit leave requests and for central HR/Operations to review, approve, and track annual leave allowances with automatic balance deductions and a shared absence calendar.
 
 Run it with Node 22 or later:
 

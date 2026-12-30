@@ -1,5 +1,35 @@
 $ npm run lint (web)
 Passed
 
-Found 0 warnings and 0 errors.
-Finished in 23ms on 17 files with 96 rules using 2 threads.
+
+  ⚠ eslint(no-unused-vars): Identifier 'useState' is imported but never used.
+   ╭─[src/pages/TeamCalendar.tsx:1:10]
+ 1 │ import { useState, useMemo } from 'react';
+   ·          ────┬───
+   ·              ╰── 'useState' is imported here
+ 2 │ import { useNavigate } from 'react-router-dom';
+   ╰────
+  help: Consider removing this import.
+
+  ⚠ eslint(no-unused-vars): Identifier 'ChevronRight' is imported but never used.
+   ╭─[src/pages/HrDashboard.tsx:8:3]
+ 7 │   X,
+ 8 │   ChevronRight
+   ·   ──────┬─────
+   ·         ╰── 'ChevronRight' is imported here
+ 9 │ } from 'lucide-react';
+   ╰────
+  help: Consider removing this import.
+
+  ⚠ eslint(no-unused-vars): Identifier 'StatusBadge' is imported but never used.
+    ╭─[src/pages/HrDashboard.tsx:19:3]
+ 18 │   ErrorNote,
+ 19 │   StatusBadge,
+    ·   ─────┬─────
+    ·        ╰── 'StatusBadge' is imported here
+ 20 │   formatDate,
+    ╰────
+  help: Consider removing this import.
+
+Found 3 warnings and 0 errors.
+Finished in 84ms on 19 files with 96 rules using 8 threads.

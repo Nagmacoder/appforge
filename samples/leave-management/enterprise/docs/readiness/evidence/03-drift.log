@@ -1,4 +1,4 @@
 $ npm run contract:check, after altering the client
 A deliberately changed client was rejected
 
-./web/src/generated/api.ts is out of date. Run "npm run contract".
+.\web\src\generated\api.ts is out of date. Run "npm run contract".

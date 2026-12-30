@@ -2,20 +2,28 @@
 
 export interface LeaveBalance {
   id: string;
-  person: string;
-  daysLeft: number;
+  balanceTitle: string;
+  employee: string;
+  category: "Vacation" | "Sick" | "Personal" | "Unpaid";
+  year: number;
+  allocatedDays: number;
+  remainingDays: number;
   createdAt: string;
   updatedAt: string;
 }
 
 export interface LeaveRequest {
   id: string;
-  employee: string;
-  balance: string;
-  leaveType: "Annual" | "Sick" | "Unpaid";
+  requestTitle: string;
+  requester: string;
+  leaveBalance: string;
+  category: "Vacation" | "Sick" | "Personal" | "Unpaid";
   startDate: string;
   endDate: string;
+  requestedDays: number;
+  emergencyContactPhone: string | null;
   reason: string | null;
+  hrNotes: string | null;
   status: "submitted" | "approved" | "rejected" | "cancelled";
   createdAt: string;
   updatedAt: string;

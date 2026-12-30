@@ -1,14 +1,14 @@
 // Generated from api/openapi.json. Run "npm run contract" in api to update it.
 export type ApiError = { error: { code: string; message: string; fields?: Record<string, string>; requestId: string } };
-export type User = { id: string; name: string; email: string; role: "employee" | "manager" | "admin" };
-export type Session = { user: { id: string; name: string; email: string; role: "employee" | "manager" | "admin" }; csrf: string };
+export type User = { id: string; name: string; email: string; role: "hrAdmin" | "employee" };
+export type Session = { user: { id: string; name: string; email: string; role: "hrAdmin" | "employee" }; csrf: string };
 export type Login = { email: string; password: string };
-export type NewUser = { name: string; email: string; role: "employee" | "manager" | "admin"; password: string };
-export type EditUser = { name?: string; role?: "employee" | "manager" | "admin"; active?: boolean; password?: string };
-export type LeaveBalance = { id: string; person: string; daysLeft: number; createdAt: string; updatedAt: string };
-export type LeaveBalanceInput = { person?: string | null; daysLeft?: number | null };
-export type LeaveRequest = { id: string; employee: string; balance: string; leaveType: "Annual" | "Sick" | "Unpaid"; startDate: string; endDate: string; reason: string | null; status: "submitted" | "approved" | "rejected" | "cancelled"; createdAt: string; updatedAt: string };
-export type LeaveRequestInput = { employee?: string | null; balance?: string | null; leaveType?: "Annual" | "Sick" | "Unpaid" | null; startDate?: string | null; endDate?: string | null; reason?: string | null };
+export type NewUser = { name: string; email: string; role: "hrAdmin" | "employee"; password: string };
+export type EditUser = { name?: string; role?: "hrAdmin" | "employee"; active?: boolean; password?: string };
+export type LeaveBalance = { id: string; balanceTitle: string; employee: string; category: "Vacation" | "Sick" | "Personal" | "Unpaid"; year: number; allocatedDays: number; remainingDays: number; createdAt: string; updatedAt: string };
+export type LeaveBalanceInput = { balanceTitle?: string | null; employee?: string | null; category?: "Vacation" | "Sick" | "Personal" | "Unpaid" | null; year?: number | null; allocatedDays?: number | null; remainingDays?: number | null };
+export type LeaveRequest = { id: string; requestTitle: string; requester: string; leaveBalance: string; category: "Vacation" | "Sick" | "Personal" | "Unpaid"; startDate: string; endDate: string; requestedDays: number; emergencyContactPhone: string | null; reason: string | null; hrNotes: string | null; status: "submitted" | "approved" | "rejected" | "cancelled"; createdAt: string; updatedAt: string };
+export type LeaveRequestInput = { requestTitle?: string | null; requester?: string | null; leaveBalance?: string | null; category?: "Vacation" | "Sick" | "Personal" | "Unpaid" | null; startDate?: string | null; endDate?: string | null; requestedDays?: number | null; emergencyContactPhone?: string | null; reason?: string | null; hrNotes?: string | null };
 
 export const operations = {
   health: { method: 'GET', path: '/health' },

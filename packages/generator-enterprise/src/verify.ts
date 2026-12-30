@@ -39,8 +39,8 @@ export async function verifyEnterprise(dir: string, app: string, o: { adminUrl: 
   }
   await cmd('api-types', 'API type check', api, node, [tsc(api), '--noEmit'], {}, 'npm run typecheck (api)');
   await cmd('web-types', 'Web type check', web, node, [tsc(web), '--noEmit'], {}, 'npm run typecheck (web)');
-  await cmd('lint', 'API lint', api, node, [lint(api), 'src', 'test'], {}, 'npm run lint (api)');
-  await cmd('lint', 'Web lint', web, node, [lint(web), 'src'], {}, 'npm run lint (web)');
+  await cmd('lint', 'API lint', api, node, [lint(api), '--no-ignore', 'src', 'test'], {}, 'npm run lint (api)');
+  await cmd('lint', 'Web lint', web, node, [lint(web), '--no-ignore', 'src'], {}, 'npm run lint (web)');
   await cmd('api-build', 'API build', api, node, [tsc(api), '-p', 'tsconfig.build.json'], {}, 'npm run build (api)');
   await cmd('web-build', 'Web build', web, node, [bin(web, 'vite/bin/vite.js'), 'build', '--logLevel', 'warn'], {}, 'npm run build (web)');
 

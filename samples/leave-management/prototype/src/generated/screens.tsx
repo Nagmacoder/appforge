@@ -1,9 +1,11 @@
 // Generated from the confirmed spec. Change the spec, not this file.
 import type { ComponentType } from 'react';
-import Overview from '../pages/Overview';
-import Requests from '../pages/Requests';
-import NewRequest from '../pages/NewRequest';
-import RequestDetail from '../pages/RequestDetail';
-import Balances from '../pages/Balances';
+import HrDashboard from '../pages/HrDashboard';
+import TeamCalendar from '../pages/TeamCalendar';
+import RequestLeaveForm from '../pages/RequestLeaveForm';
+import LeaveRequestDetail from '../pages/LeaveRequestDetail';
+import LeaveBalancesList from '../pages/LeaveBalancesList';
+import LeaveBalanceDetail from '../pages/LeaveBalanceDetail';
+import NewBalanceForm from '../pages/NewBalanceForm';
 
-export const pages: Record<string, ComponentType> = { overview: Overview, requests: Requests, newRequest: NewRequest, requestDetail: RequestDetail, balances: Balances };
+export const pages: Record<string, ComponentType> = { hrDashboard: HrDashboard, teamCalendar: TeamCalendar, requestLeaveForm: RequestLeaveForm, leaveRequestDetail: LeaveRequestDetail, leaveBalancesList: LeaveBalancesList, leaveBalanceDetail: LeaveBalanceDetail, newBalanceForm: NewBalanceForm };

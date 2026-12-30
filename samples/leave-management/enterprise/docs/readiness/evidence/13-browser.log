@@ -2,10 +2,10 @@ $ npm test (e2e), against the built api and web
 7 steps passed
 
 ok  administrator signed in
-ok  added and signed in one person for each of 3 roles
-ok  opened 11 screen and role combinations
-ok  added a leave balance as Administrator
-ok  added a leave request as Administrator
-ok  Approve on a leave request as Manager
+ok  added and signed in one person for each of 2 roles
+ok  opened 8 screen and role combinations
+ok  added a leave balance as HR Operations
+ok  added a leave request as HR Operations
+ok  Approve Request on a leave request as HR Operations
 ok  activity log shows the changes
 PASS

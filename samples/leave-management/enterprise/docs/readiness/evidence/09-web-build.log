@@ -1,3 +1,10 @@
 $ npm run build (web)
 Passed
 
+[PLUGIN_TIMINGS] JavaScript callbacks ran for 9.4s of the 9.8s build (96%).
+
+  total  %build  calls   avg   max  callback
+   9.2s     95%      1  9.2s  9.2s  plugin @tailwindcss/vite:generate:build · transform
+
+Learn more at https://rolldown.rs/reference/InputOptions.checks#bundlertimings
+

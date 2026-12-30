@@ -1,5 +1,5 @@
 apiVersion: v2
-name: leave-desk
+name: leave-management-absence-tracker
 description: Web app and API. Bring your own PostgreSQL.
 version: 0.1.0
 appVersion: "0.1.0"

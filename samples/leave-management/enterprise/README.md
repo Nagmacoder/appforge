@@ -1,6 +1,6 @@
-# Leave Desk
+# Leave Management & Absence Tracker
 
-Employees request time off. Managers approve or reject requests. An administrator manages people.
+An internal web application for employees to submit leave requests and for central HR/Operations to review, approve, and track annual leave allowances with automatic balance deductions and a shared absence calendar.
 
 Two services and a database: `web` (React, served by nginx), `api` (Fastify) and PostgreSQL. The API contract is `api/openapi.json`.
 
@@ -20,7 +20,7 @@ Open http://localhost:8080 and sign in as the administrator. Then add people und
 Push both images to your registry, create a Secret with DATABASE_URL, set the image names and address in `deploy/helm/values.yaml`, then:
 
 ```
-helm install leave-desk deploy/helm
+helm install leave-management-absence-tracker deploy/helm
 ```
 
 ## Develop
@@ -40,11 +40,13 @@ These need a person: TLS certificates, backups and a practised restore, single s
 
 ## Roles
 
-- **Employee**: Requests leave and follows their own requests.
-- **Manager**: Reviews requests from other people.
-- **Administrator**: Manages people and sees everything.
+- **HR Operations**: Central HR and operations team members who manage leave balances, configure allowances, and approve or reject leave requests.
+- **Employee**: Standard staff member who submits leave requests, tracks personal balances, and views the team absence calendar.
 
 ## Not included
 
-- Email notifications
-- Checking for overlapping requests
+- Automatic regional public holiday calendars and weekend skipping calculations.
+- Automated periodic accrual background jobs (e.g., bi-weekly fractional day accrual).
+- iCalendar (.ics) export or sync with external calendars (e.g., Google Calendar, Outlook).
+- Email or push notification delivery on status transitions.
+- Multi-step sequential departmental manager approval trees.
