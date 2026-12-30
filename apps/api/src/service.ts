@@ -54,6 +54,7 @@ export class Service {
       await this.q('update jobs set cost_usd = cost_usd + $2 where id = $1', [id, c.costUsd ?? 0]); this.ping(project);
     }, abort.signal);
     const emit = (text: string) => { chain = chain.then(() => this.q('insert into job_events (job_id, text) values ($1,$2)', [id, text])).then(() => this.ping(project)).catch(() => {}); };
+    session.notice = emit;
     const finish = async (status: string, error?: string) => { await chain; await this.q('update jobs set status = $2, error = $3, ended_at = now() where id = $1', [id, status, error ?? null]); };
     const done = (async () => {
       try { await work({ id, session, emit, checks: async c => { await this.q('update jobs set checks = $2 where id = $1', [id, JSON.stringify(c)]); } }); await finish('done'); }
@@ -108,8 +109,18 @@ export class Service {
     const a = p.assessment; const job = await this.start(id, 'spec', j => this.draft(id, p.prompt, a, answers, j)); await this.q('update projects set answers = $2 where id = $1', [id, JSON.stringify(answers)]);
     const lines = a.questions.map(x => `${x.question}\n${answers[x.id]?.trim() || 'You decide'}`); await this.say(id, 'user', lines.join('\n\n') || 'Go ahead with the nearest version.'); return job;
   }
-  /** Retry the first step after a failure. */
-  async retry(id: string) { const p = await this.project(id); if (p.assessment) throw new HttpError(409, 'There is nothing to retry'); return this.start(id, 'understand', j => this.understand(id, p.prompt, j)); }
+  /** Runs the step that failed or was stopped once more, with the same input. */
+  async retry(id: string) {
+    const p = await this.project(id); const [last] = await this.q<{ kind: string; status: string }>('select kind, status from jobs where project_id = $1 order by started_at desc limit 1', [id]);
+    if (!last || !['failed', 'stopped'].includes(last.status)) throw new HttpError(409, 'There is nothing to try again');
+    if (!p.assessment) return this.start(id, 'understand', j => this.understand(id, p.prompt, j));
+    const spec = await this.latestSpec(id); if (!spec) return this.start(id, 'spec', j => this.draft(id, p.prompt, p.assessment!, p.answers ?? {}, j));
+    if (last.kind === 'enterprise') return this.upgrade(id);
+    if (last.kind === 'build' && spec.status === 'confirmed' && !(await this.latestApp(id))) return this.startBuild(id);
+    const [said] = await this.q<{ content: string }>(`select content from messages where project_id = $1 and role = 'user' order by id desc limit 1`, [id]);
+    if (last.kind === 'change' && said) return this.message(id, said.content, true);
+    throw new HttpError(409, 'Send your change again');
+  }
 
   async saveSpec(id: string, input: unknown) {
     await this.project(id); const r = parseSpec(input); if (!r.ok) throw new HttpError(422, 'The spec has problems', r.errors); if (await this.busy(id)) throw new HttpError(409, 'Wait for the current step to finish');
@@ -119,7 +130,7 @@ export class Service {
   }
   private busy = async (id: string) => (await this.q(`select 1 from jobs where project_id = $1 and status = 'running'`, [id])).length > 0;
 
-  async message(id: string, text: string) {
+  async message(id: string, text: string, again = false) {
     await this.project(id); const cur = await this.latestSpec(id); if (!cur) throw new HttpError(409, 'Answer the questions first');
     const job = await this.start(id, 'change', async j => {
       const app = await this.latestApp(id); j.emit('Working out what changes'); const custom = Object.entries(app?.state.pages ?? {}).filter(([, p]) => p.origin === 'model').map(([s]) => s);
@@ -131,7 +142,7 @@ export class Service {
       if (waiting || diffSpecs(live, next).destructive.length) { await this.say(id, 'assistant', 'This removes something or adds to a change that is waiting. Look at the differences in the Spec tab, then apply or discard them.'); return; }
       await this.confirmRow(row.id); await this.build(id, row.id, j);
     });
-    await this.say(id, 'user', text); this.ping(id); return job;
+    if (!again) await this.say(id, 'user', text); this.ping(id); return job;
   }
   private confirmRow = (specId: string) => this.q(`update spec_versions set status = 'confirmed', confirmed_at = now() where id = $1 and status in ('draft','proposed')`, [specId]);
   async confirm(id: string, specId: string) {

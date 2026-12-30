@@ -7,7 +7,7 @@ export interface State {
   messages: { id: string; role: 'user' | 'assistant' | 'error'; content: string }[];
   spec: { id: string; number: number; spec: AppSpec; status: 'draft' | 'proposed' | 'confirmed'; note: string; diff: SpecDiff | null } | null;
   versions: { number: number; note: string; createdAt: string; checks: Check[]; repairs: number; fallbacks: string[] }[];
-  job: { id: string; kind: string; status: 'running' | 'done' | 'failed' | 'stopped'; error: string | null; checks: Check[] | null; cost_usd: number; events: string[] } | null;
+  job: { id: string; kind: string; status: 'running' | 'done' | 'failed' | 'stopped'; error: string | null; checks: Check[] | null; cost_usd: number; started_at: string; events: string[] } | null;
   cost: { usd: number; calls: number; unpriced: number };
   enterprise: { fromVersion: number; ok: boolean; readiness: { requirements: { name: string; status: Check['status']; checks: string[]; note: string }[]; evidence: Evidence[]; needsPeople: string[] } } | null;
   enterprisePlan: { adds: string[]; keeps: string[]; needs: string[] };

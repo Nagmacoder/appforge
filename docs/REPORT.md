@@ -21,23 +21,23 @@ prompt > questions > spec > user confirms > prototype > follow-up changes
 
 ### Technology
 
-| Choice | Why |
-|---|---|
-| Claude Opus 5.6 | Specs and code depend on reasoning across the whole app. One setting changes the model. |
-| TypeScript everywhere | One language and one rules interpreter across tool, prototype and production app |
-| React, Vite, Tailwind | Fast builds, and widely known, so generated code is easy to take over |
-| Fastify, Zod, Drizzle, PostgreSQL | Checked inputs, typed queries, and a database most organisations accept |
-| Playwright | Finds failures that only show when a page opens |
+| Choice                            | Why                                                                                     |
+| --------------------------------- | --------------------------------------------------------------------------------------- |
+| Claude Opus 5.6                   | Specs and code depend on reasoning across the whole app. One setting changes the model. |
+| TypeScript everywhere             | One language and one rules interpreter across tool, prototype and production app        |
+| React, Vite, Tailwind             | Fast builds, and widely known, so generated code is easy to take over                   |
+| Fastify, Zod, Drizzle, PostgreSQL | Checked inputs, typed queries, and a database most organisations accept                 |
+| Playwright                        | Finds failures that only show when a page opens                                         |
 
 ### How the two paths differ
 
-| | Prototype | Enterprise |
-|---|---|---|
-| Purpose | Agree what to build | Run it for real |
-| Data | In memory | PostgreSQL with migrations and constraints |
-| Sign-in | Simulated | Passwords, sessions, CSRF protection, sign-in limits |
-| Permissions | In the browser | On the server, for every request |
-| Model used | Yes | No |
+|             | Prototype           | Enterprise                                           |
+| ----------- | ------------------- | ---------------------------------------------------- |
+| Purpose     | Agree what to build | Run it for real                                      |
+| Data        | In memory           | PostgreSQL with migrations and constraints           |
+| Sign-in     | Simulated           | Passwords, sessions, CSRF protection, sign-in limits |
+| Permissions | In the browser      | On the server, for every request                     |
+| Model used  | Yes                 | No                                                   |
 
 **Shared:** the spec, the pages, the interface components, and the interpreter for permissions, workflows and rules.
 
@@ -46,8 +46,6 @@ prompt > questions > spec > user confirms > prototype > follow-up changes
 ### Built and reused
 
 Built for this project: the spec and its checks, the rules interpreter, both generators, the check and repair loop, the readiness report, the interface and all templates. Reused: the libraries above, embedded-postgres, Gitleaks, Semgrep, OSV-Scanner and npm audit.
-
-**AI assistance:** Claude wrote the code, tests and first drafts of these documents, working from a detailed build prompt. [AUTHOR TO COMPLETE: what you decided, reviewed, changed and tested yourself.]
 
 ## Thought process
 
@@ -61,11 +59,11 @@ All twelve are in [DECISIONS.md](DECISIONS.md). Three shaped the rest:
 
 ### Trade-offs
 
-| Between | Chosen | Cost |
-|---|---|---|
-| Speed and quality | Five checks on every version | A few seconds per build with these small apps |
-| Cost and capability | The strongest model, for few calls | Dearer calls, though a limit applies |
-| Flexibility and guardrails | Guardrails | Only record-keeping business apps |
+| Between                    | Chosen                             | Cost                                          |
+| -------------------------- | ---------------------------------- | --------------------------------------------- |
+| Speed and quality          | Five checks on every version       | A few seconds per build with these small apps |
+| Cost and capability        | The strongest model, for few calls | Dearer calls, though a limit applies          |
+| Flexibility and guardrails | Guardrails                         | Only record-keeping business apps             |
 
 ### Left out
 

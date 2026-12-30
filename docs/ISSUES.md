@@ -28,11 +28,13 @@ Recorded while building. Each error is the one that appeared.
 
 **12. Setup failed on the first Windows computer.** `npm error code EALLOWSCRIPTS: --allow-scripts is not allowed in project-scoped installs`. pnpm passes its settings on to npm, and a newer npm refuses that one. *Fix:* setup removes them first. While there, four other Windows risks were corrected from reading the code: the database's text encoding, line endings in exported code, files briefly locked after use, and missing environment settings.
 
+**13. The first real builds met an overloaded service.** Gemini's free tier answered one small request in 174 seconds, then returned `503 ... This model is currently experiencing high demand`. The tool gave up too early and showed the raw error. *Fix:* it moves to other models, waits longer between rounds, says so on screen, and every failed step has a **Try again** button.
+
 ## Open
 
 | Issue | Impact |
 |---|---|
-| **No run with a real model yet.** There was no API key in the build environment. The connection was tested against a stand-in. | The quality of questions, specs, pages and repairs is unknown. This matters most. Run `pnpm smoke:model`, then `pnpm evaluate`. |
+| **Barely tested with a real model.** One small Gemini call has worked. No full build has been confirmed. | The quality of questions, specs, pages and repairs is unknown. This matters most. Run `pnpm smoke:model`, then `pnpm evaluate`. |
 | Docker images were never built. The registry was blocked. | The Compose file is valid, but a Dockerfile could still fail. |
 | The Helm chart was never linted, and the GitHub Actions file never ran. | "Build pipeline: passed" means the file parses and its commands exist and pass locally. |
 | Upgrading again creates a fresh database schema, not a migration from the last one. | After going live, schema changes need a hand-written migration. |

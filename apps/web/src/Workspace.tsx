@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNod
 import { api, errorText, type Check, type Info, type State } from './api';
 import { CodeTab } from './CodeTab';
 import { EnterpriseTab } from './EnterpriseTab';
+import { Planning, useElapsed } from './Planning';
 import { SpecTab } from './SpecTab';
 
 export type Act = (path: string, body?: unknown, method?: string) => Promise<boolean>;
@@ -19,9 +20,10 @@ export function Workspace({ id }: { id: string }) {
   useEffect(() => { if (!s || seen.current === mark) return; const [v, p, e] = mark.split('/'), [ov, , oe] = seen.current.split('/'); if (p) setTab('spec'); else if (seen.current && e !== oe && e) setTab('enterprise'); else if (v !== '0' && v !== ov) setTab('preview'); seen.current = mark; }, [mark, s]);
   const act: Act = async (path, body, method = 'POST') => { setError(''); try { await api(`projects/${id}/${path}`, method, body); await load(); return true; } catch (e) { setError([errorText(e), ...((e as { details?: string[] }).details ?? [])].join('\n')); return false; } };
   if (missing && !s) return <main className="p-10"><p role="alert">{missing}</p><a className="btn mt-4" href="#">Back to your apps</a></main>;
-  if (!s) return <p className="p-10 text-mute" role="status">Opening…</p>;
+  if (!s) return <p className="flex items-center gap-3 p-10 text-mute" role="status"><span className="ring text-forge" aria-hidden />Opening your project</p>;
   const running = s.job?.status === 'running'; const built = s.versions.length > 0;
   const tabs: [Tab, string, boolean][] = [['preview', 'Preview', built], ['spec', 'Spec', !!s.spec], ['code', 'Code', built], ['versions', 'Versions', built], ['enterprise', 'Enterprise', built]];
+  const planning = running && !built && (!s.spec || s.job!.kind === 'build');
   const shown = tabs.find(t => t[0] === tab)?.[2] ? tab : 'spec';
   return (
     <div className="flex min-h-screen flex-col lg:h-screen">
@@ -30,6 +32,7 @@ export function Workspace({ id }: { id: string }) {
         {info?.provider === 'scripted' && <span className="rounded bg-spark/30 px-2 py-0.5 text-xs">Test mode</span>}
         <span className="text-sm tabular-nums text-mute" title={`${s.cost.calls} model calls`}>{s.cost.unpriced && info?.provider !== 'scripted' ? 'Cost unknown for this model' : `$${s.cost.usd.toFixed(2)} spent`}</span>
       </header>
+      <div className={`h-[3px] ${running ? 'bar' : ''}`} aria-hidden />
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <section aria-label="Conversation" className="flex min-h-0 flex-col border-line bg-panel lg:w-[25rem] lg:shrink-0 lg:border-r">
           <Conversation s={s} running={running} act={act} />
@@ -40,7 +43,8 @@ export function Workspace({ id }: { id: string }) {
           <div role="tablist" className="flex gap-1 overflow-x-auto border-b border-line px-3 pt-2">{tabs.map(([t, name, on]) => <button key={t} role="tab" aria-selected={shown === t} disabled={!on} onClick={() => setTab(t)} className={`whitespace-nowrap border-b-2 px-3 py-2 text-sm disabled:opacity-40 ${shown === t ? 'border-forge font-medium text-forge' : 'border-transparent text-mute hover:text-ink'}`}>{name}{t === 'spec' && s.spec?.status === 'proposed' && <span className="ml-1.5 inline-block size-2 rounded-full bg-spark" aria-label="waiting for you" />}</button>)}</div>
           <div className="min-h-0 flex-1 overflow-auto">
             {shown === 'preview' && <Preview s={s} port={info?.previewPort} />}
-            {shown === 'spec' && (s.spec ? <SpecTab key={s.spec.id} s={s} running={running} act={act} /> : <Waiting s={s} />)}
+            {planning && <Planning job={s.job!} />}
+            {!planning && shown === 'spec' && (s.spec ? <SpecTab key={s.spec.id} s={s} running={running} act={act} /> : <Waiting s={s} />)}
             {shown === 'code' && <CodeTab id={id} s={s} />}
             {shown === 'versions' && <Versions s={s} running={running} act={act} />}
             {shown === 'enterprise' && <EnterpriseTab id={id} s={s} running={running} act={act} />}
@@ -50,24 +54,26 @@ export function Workspace({ id }: { id: string }) {
     </div>
   );
 }
-const Waiting = ({ s }: { s: State }) => <div className="mx-auto max-w-md p-12 text-center text-mute"><p className="font-medium text-ink">{s.project.assessment ? 'The spec appears here' : 'Reading your request'}</p><p className="mt-1 text-sm">Your answers shape it. You can correct anything before the build.</p></div>;
+const Waiting = ({ s }: { s: State }) => <div className="mx-auto max-w-md p-12 text-center text-mute"><p className="font-medium text-ink">{s.project.assessment ? 'The spec appears here' : 'Your plan is not ready yet'}</p><p className="mt-1 text-sm">{s.project.assessment ? 'Your answers shape it. You can correct anything before the build.' : 'The last step did not finish. Use Try again in the conversation.'}</p></div>;
 
 function Conversation({ s, running, act }: { s: State; running: boolean; act: Act }) {
   const end = useRef<HTMLDivElement>(null); useEffect(() => { end.current?.scrollIntoView({ block: 'nearest' }); }, [s.messages.length, s.job?.events.length]);
+  const [editing, setEditing] = useState(false); const j = s.job; const canRetry = !running && !!j && ['failed', 'stopped'].includes(j.status) && j.kind !== 'restore';
   const ask = !s.spec && !running && s.project.assessment;
   return (
     <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4" aria-live="polite">
       {s.messages.map(m => <div key={m.id} className={m.role === 'user' ? 'ml-8 whitespace-pre-line rounded-xl rounded-br-sm bg-forge-soft px-3.5 py-2.5 text-sm' : m.role === 'error' ? 'whitespace-pre-line break-words rounded-xl bg-red-50 px-3.5 py-2.5 text-sm text-red-900' : 'mr-4 whitespace-pre-line text-sm'}>{m.content}</div>)}
       {running && <Progress s={s} act={act} />}
-      {!running && !s.project.assessment && s.job && <button className="btn" onClick={() => act('retry')}>Try again</button>}
-      {ask && <Questions s={s} act={act} />}
+      {canRetry && <button className="btn btn-main" onClick={() => act('retry')}>Try again</button>}
+      {ask && (!canRetry || editing) && <Questions s={s} act={act} />}
+      {ask && canRetry && !editing && !!s.project.assessment && <button className="btn ml-2" onClick={() => setEditing(true)}>Change my answers</button>}
       <div ref={end} />
     </div>
   );
 }
 function Progress({ s, act }: { s: State; act: Act }) {
-  const e = s.job!.events;
-  return <div className="rounded-xl border border-line p-3.5 text-sm"><ul className="space-y-1">{e.slice(-6).map((x, i, a) => <li key={`${e.length}-${i}`} className={`flex items-start gap-2 ${i === a.length - 1 ? 'font-medium' : 'text-mute'}`}>{i === a.length - 1 ? <span className="pulse mt-2 size-2 shrink-0 rounded-full bg-spark" /> : <CircleCheck size={14} className="mt-1 shrink-0" aria-hidden />}{x}</li>)}{!e.length && <li>Starting</li>}</ul><button className="btn mt-3" onClick={() => act('stop')}><Square size={12} aria-hidden />Stop</button></div>;
+  const e = s.job!.events; const time = useElapsed(s.job!.started_at);
+  return <div className="rounded-xl border border-line p-3.5 text-sm"><ul className="space-y-1">{e.slice(-6).map((x, i, a) => <li key={`${e.length}-${i}`} className={`flex items-start gap-2 ${i === a.length - 1 ? 'font-medium' : 'text-mute'}`}>{i === a.length - 1 ? <span className="ring mt-1 text-forge" aria-hidden /> : <CircleCheck size={14} className="mt-1 shrink-0" aria-hidden />}{x}</li>)}{!e.length && <li className="flex items-center gap-2"><span className="ring text-forge" aria-hidden />Starting</li>}</ul><p className="mt-2 text-xs tabular-nums text-mute">{time}</p><button className="btn mt-3" onClick={() => act('stop')}><Square size={12} aria-hidden />Stop</button></div>;
 }
 function Questions({ s, act }: { s: State; act: Act }) {
   const a = s.project.assessment!; const [v, setV] = useState<Record<string, string>>({}); const [busy, setBusy] = useState(false); const set = (k: string, t: string) => setV(x => ({ ...x, [k]: t }));

@@ -36,6 +36,7 @@ To look around without a key, set `APPFORGE_PROVIDER=scripted` in `.env`. The to
 | `ANTHROPIC_API_KEY` | | Your key |
 | `APPFORGE_STRONG_MODEL` | `claude-opus-5-6` | Writes specs and code |
 | `APPFORGE_FAST_MODEL` | `claude-haiku-5-5` | Reserved for cheap steps. Nothing uses it yet. |
+| `APPFORGE_FALLBACK_MODELS` | For Gemini, two others | Tried in order when the main model is busy. Not used with Claude. |
 | `APPFORGE_MAX_JOB_COST_USD` | 5 | No new model call starts once a step has spent this much |
 | `DATABASE_URL` | | Your own PostgreSQL instead of the included one. The account must be able to create databases. |
 | `APPFORGE_PORT`, `APPFORGE_PREVIEW_PORT`, `APPFORGE_PG_PORT` | 4000, 4100, 54329 | Ports |

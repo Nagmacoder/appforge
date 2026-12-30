@@ -1,17 +1,30 @@
 @import "tailwindcss";
+@font-face { font-family: "Bricolage"; src: url("./fonts/bricolage-grotesque-latin-wght-normal.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Instrument"; src: url("./fonts/instrument-sans-latin-wght-normal.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
 @theme {
-  --color-ink: #17202b; --color-mute: #5b6776; --color-line: #d9dfe6; --color-paper: #f3f6f8; --color-panel: #ffffff;
-  --color-forge: #0b5563; --color-forge-soft: #e3f0f1; --color-spark: #ffb224;
-  --font-sans: "Segoe UI Variable Text", "SF Pro Text", ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #11244a; --color-mute: #54648a; --color-line: #d3dcee; --color-paper: #f1f5fc; --color-panel: #ffffff;
+  --color-forge: #1f4bd1; --color-forge-deep: #1a3fb0; --color-forge-soft: #e3eafd; --color-sheet: #1b3f9e; --color-spark: #ffb61e;
+  --font-sans: "Instrument", ui-sans-serif, system-ui, sans-serif; --font-display: "Bricolage", "Instrument", ui-sans-serif, sans-serif;
 }
 @layer base {
+  h1, h2 { font-family: var(--font-display); }
   body { @apply bg-paper font-sans text-[15px] leading-relaxed text-ink antialiased; }
   button { cursor: pointer; } button:disabled { cursor: not-allowed; }
   :focus-visible { outline: 2px solid var(--color-forge); outline-offset: 2px; }
 }
 @layer components {
-  .btn { @apply inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-line bg-panel px-3 py-1.5 text-sm font-medium transition-colors hover:border-mute disabled:opacity-50; }
-  .btn-main { @apply border-forge bg-forge text-white hover:border-forge hover:bg-[#083f4a]; }
+  .btn { @apply inline-flex min-h-9 items-center justify-center gap-1.5 rounded-md border border-line bg-panel px-3.5 py-1.5 text-sm font-medium transition-colors hover:border-mute disabled:opacity-50; }
+  .btn-main { @apply border-forge bg-forge text-white hover:border-forge hover:bg-forge-deep; }
   .field { @apply w-full rounded-lg border border-line bg-panel px-3 py-2 text-sm placeholder:text-mute; }
 }
-@media (prefers-reduced-motion: no-preference) { .pulse { animation: pulse 1.4s ease-in-out infinite; } @keyframes pulse { 50% { opacity: .3; } } }
+/* The blueprint: the one decorative element. It drafts a small app while the real one is being planned. */
+.sheet { background-color: var(--color-sheet); background-image: linear-gradient(#ffffff14 1px, transparent 1px), linear-gradient(90deg, #ffffff14 1px, transparent 1px); background-size: 24px 24px; }
+.ring { width: 1em; height: 1em; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; display: inline-block; flex: none; }
+.bar { height: 3px; background: linear-gradient(90deg, transparent, var(--color-spark), transparent) no-repeat; background-size: 40% 100%; background-position: 30% 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .ring { animation: turn .8s linear infinite; } @keyframes turn { to { transform: rotate(1turn); } }
+  .bar { animation: slide 1.6s ease-in-out infinite; } @keyframes slide { from { background-position: -70% 0; } to { background-position: 170% 0; } }
+  .draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .9s cubic-bezier(.6,0,.3,1) var(--d, 0s) forwards; } @keyframes draw { to { stroke-dashoffset: 0; } }
+  .ink { opacity: 0; animation: ink .4s ease-out var(--d, 0s) forwards; } @keyframes ink { to { opacity: 1; } }
+  .loop { animation: sheet-out .6s ease-in 6.6s forwards; } @keyframes sheet-out { to { opacity: 0; } }
+}
