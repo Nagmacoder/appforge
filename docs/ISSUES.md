@@ -30,15 +30,19 @@ Recorded while building. Each error is the one that appeared.
 
 **13. The first real builds met an overloaded service.** Gemini's free tier answered one small request in 174 seconds, then returned `503 ... This model is currently experiencing high demand`. The tool gave up too early and showed the raw error. *Fix:* it moves to other models, waits longer between rounds, says so on screen, and every failed step has a **Try again** button.
 
+**14. The first enterprise upgrade of a real app failed one check.** "Build pipeline" was red, with `Finished in 11ms on 0 files`. The lint tool skips folders that git ignores, and apps are saved in the ignored `data` folder. The automated tests used a folder elsewhere, so they missed it. *Fix:* the tool now checks those files anyway, and the tests run in the same place as real use. The next upgrade passed this check. *Lesson:* test in the real location.
+
 ## Open
 
 | Issue | Impact |
 |---|---|
-| **Barely tested with a real model.** One small Gemini call has worked. No full build has been confirmed. | The quality of questions, specs, pages and repairs is unknown. This matters most. Run `pnpm smoke:model`, then `pnpm evaluate`. |
-| Docker images were never built. The registry was blocked. | The Compose file is valid, but a Dockerfile could still fail. |
+| **Only one app has been built with a real model.** It was a leave request app, with one follow-up change and one successful upgrade. | Quality on other kinds of request, and how often the tool succeeds, are unknown. `pnpm evaluate` measures this. |
+| Docker images were never built. | The Compose file and Dockerfiles could still fail. The readiness report shows this as not run. |
 | The Helm chart was never linted, and the GitHub Actions file never ran. | "Build pipeline: passed" means the file parses and its commands exist and pass locally. |
+| The security requirement was not fully checked on the Windows computer. | The report shows it as not run. The scans are also set up in the GitHub Actions file. |
 | Upgrading again creates a fresh database schema, not a migration from the last one. | After going live, schema changes need a hand-written migration. |
 | Requests under way are not counted against a balance until approved. | Two requests can each fit the balance. The second is refused at approval. |
-| Models other than Claude were tested only against a stand-in for their service. | Expect lower or uneven quality until evaluated. |
+| The prompts were written for Claude but used with Gemini. Claude and OpenAI models have not been tried for real. | Results with each may be better or worse. |
 | Prices are written in the code. | Costs shown will be wrong if prices change. An unknown model shows "Cost unknown". |
-| Windows: setup was corrected after a first try, but a full run there is not confirmed. macOS: not tried. | Something may still need adjusting. |
+| On Windows, AppForge once failed to restart with "The bundled PostgreSQL did not start on port 54329". The likely cause is that the old database was still running. | The leftover database has to be closed by hand before starting again. |
+| macOS: not tried. | Something may need adjusting. |

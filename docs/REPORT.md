@@ -2,7 +2,15 @@
 
 ## Status
 
-Stages 1, 2 and 3 work end to end in automated browser tests that use hand-written model answers. **No real model has been run yet**, because the build environment had no API key. The quality of questions, specs and custom pages is therefore unmeasured. Docker images and the Helm chart are also untested. Details are in [ISSUES.md](ISSUES.md).
+All three stages work with a real AI model, on an ordinary Windows computer, using the free tier of Google Gemini.
+
+| Stage         | Result with a real model                                                                                                                                                  |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Understand | From one sentence about leave requests, the tool asked questions and wrote a spec with visible assumptions, for example that HR sets each person's leave balance.         |
+| 2. Prototype  | Version 1 passed its automatic checks, with a purpose-built HR dashboard. One follow-up change, an emergency contact phone number, produced version 2, which also passed. |
+| 3. Enterprise | A separate application was generated from version 2. 8 of 11 requirements passed, none failed and 3 could not be checked on this computer.                                |
+
+**Not proven:** only one app has been built with a real model, so quality on other kinds of request is unknown. Security scans, Docker and Kubernetes were not fully checked. Details are in [ISSUES.md](ISSUES.md).
 
 ## Strategy
 
@@ -21,13 +29,13 @@ prompt > questions > spec > user confirms > prototype > follow-up changes
 
 ### Technology
 
-| Choice                            | Why                                                                                     |
-| --------------------------------- | --------------------------------------------------------------------------------------- |
-| Claude Opus 5.6                   | Specs and code depend on reasoning across the whole app. One setting changes the model. |
-| TypeScript everywhere             | One language and one rules interpreter across tool, prototype and production app        |
-| React, Vite, Tailwind             | Fast builds, and widely known, so generated code is easy to take over                   |
-| Fastify, Zod, Drizzle, PostgreSQL | Checked inputs, typed queries, and a database most organisations accept                 |
-| Playwright                        | Finds failures that only show when a page opens                                         |
+| Choice                            | Why                                                                                                                                                                                                                                   |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Google Gemini 3.8 Flash           | It has a free tier, and no budget was set for this task. Two other Gemini models take over when it is busy. The tool also supports Claude and OpenAI models, chosen in one settings file. Only Gemini has been used for a real build. |
+| TypeScript everywhere             | One language and one rules interpreter across tool, prototype and production app                                                                                                                                                      |
+| React, Vite, Tailwind             | Fast builds, and widely known, so generated code is easy to take over                                                                                                                                                                 |
+| Fastify, Zod, Drizzle, PostgreSQL | Checked inputs, typed queries, and a database most organisations accept                                                                                                                                                               |
+| Playwright                        | Finds failures that only show when a page opens                                                                                                                                                                                       |
 
 ### How the two paths differ
 
@@ -51,7 +59,7 @@ Built for this project: the spec and its checks, the rules interpreter, both gen
 
 ### Main decisions
 
-All twelve are in [DECISIONS.md](DECISIONS.md). Three shaped the rest:
+All thirteen are in [DECISIONS.md](DECISIONS.md). Three shaped the rest:
 
 - **Start from working pages, not blank files.** Letting the model write everything gives more variety, but one bad page breaks the build. Starting from a complete app makes the model's work an improvement rather than a dependency.
 - **Rules as data, not code.** This is what makes the enterprise step credible: the behaviour agreed in the prototype is the behaviour the server enforces. The cost is a limited set of rules.
@@ -59,11 +67,11 @@ All twelve are in [DECISIONS.md](DECISIONS.md). Three shaped the rest:
 
 ### Trade-offs
 
-| Between                    | Chosen                             | Cost                                          |
-| -------------------------- | ---------------------------------- | --------------------------------------------- |
-| Speed and quality          | Five checks on every version       | A few seconds per build with these small apps |
-| Cost and capability        | The strongest model, for few calls | Dearer calls, though a limit applies          |
-| Flexibility and guardrails | Guardrails                         | Only record-keeping business apps             |
+| Between                    | Chosen                       | Cost                                                                                           |
+| -------------------------- | ---------------------------- | ---------------------------------------------------------------------------------------------- |
+| Speed and quality          | Five checks on every version | Extra time on every build                                                                      |
+| Cost and capability        | A free model                 | Slow at busy times, a daily limit, and prompts that were written for Claude rather than Gemini |
+| Flexibility and guardrails | Guardrails                   | Only record-keeping business apps                                                              |
 
 ### Left out
 
@@ -71,25 +79,25 @@ File uploads, email, payments, outside connections, live updates, single sign-on
 
 ### With more time
 
-1. Measure with a real model, and tune the prompts from the results.
+1. Run all five evaluation prompts, and tune the prompts for Gemini from the results.
 2. Create migrations between enterprise versions.
 3. Add rules over many records, such as totals and overlaps.
 4. Add file uploads and email.
 
-[AUTHOR TO COMPLETE: your own reasoning, and anything you would weigh differently.]
-
 ## Issues encountered
 
-Twelve solved problems are in [ISSUES.md](ISSUES.md), with the real errors. The most instructive:
+Fourteen solved problems are in [ISSUES.md](ISSUES.md), with the real errors. The most instructive:
 
 - **A test that failed only sometimes was a real fault.** A database restart would have stopped the production API.
 - **The repair loop was blind.** Errors inside the preview never reached the checker, so the model was asked to fix a crash without being told what it was.
 - **Passing checks hid empty ones.** Two builds passed while skipping steps. Checks now report what they could not do.
-- **Current documentation prevented a complete failure.** The planned way of calling the model is not accepted by it.
+- **The free AI service was overloaded.** One small request took 174 seconds, and later ones returned error 503. The tool gave up too early. It now moves to other models, waits, explains the delay, and offers **Try again**.
+- **The first real enterprise upgrade failed a check.** It was red because the lint tool had looked at 0 files. The tests had used a different folder from real use, so they missed it. After the fix, the same check passed.
+- **Current documentation prevented a complete failure.** The first design was for Claude Opus 5.6, which rejects the way the tool planned to call it.
 
 ### Still open
 
-The table in [ISSUES.md](ISSUES.md) lists each open problem and its impact. The largest is the missing run with a real model.
+The table in [ISSUES.md](ISSUES.md) lists each open problem and its impact. The largest is that only one app has been built with a real model.
 
 ### Where it fails today
 
@@ -103,5 +111,4 @@ The table in [ISSUES.md](ISSUES.md) lists each open problem and its impact. The 
 - Test the finished thing in a browser from the first day. The faults that mattered were invisible to type checks.
 - Try very different specs early. One example app hides most faults.
 - Arrange model access first, because it decides what can be proved.
-
-[AUTHOR TO COMPLETE: your own lessons.]
+- Test in the same place and on the same system people will use. Setup and the database each failed once on a real Windows computer, and one check failed because of where apps are saved.
